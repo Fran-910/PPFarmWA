@@ -362,6 +362,7 @@ La base es **4px**, con ritmo principal de **8px**.
 | `/images/tools/pico/Main.png`, `Click.png` | Pico | OK |
 | `/images/tools/pala-de-oro/Main.png`, `Click.png` | Pala de oro | OK |
 | `/images/ui/equipped-frame/EquippedItemFrame.png` | Frame equipado | Legado; el estilo actual usa panel CSS |
+| `/images/ui/cooldown/hourglass.gif` | Reloj de arena del cooldown de cultivo (GIF animado 42×42, 15 cuadros, loop infinito) | OK — OpenGameArt “Animated Hourglass” (CC0) |
 
 > **Deuda de contenido:** `CultivosSkin` mapea las skins 1–9, pero solo existen `Cultivo1–3.png`. A partir del nivel 20 pueden aparecer rutas 404. Ver [§9](#9-estado-actual-y-deuda-de-diseño).
 
@@ -398,6 +399,7 @@ Hoy se usan como iconos provisorios: `🪏`, `⛏️`, `🌾`, `💧`, `🍅`, `
 | Golpe de cultivo | 0.3s | `cubic-bezier(.36,.07,.19,.97)` | Clic | Sacudida + flash |
 | Desaparición de cultivo | 1s | `ease-in-out` | Cosecha | Rotación decreciente + fade |
 | Popup de cosecha | 2s | `ease-out` | Cosecha | Sube 52px y se desvanece |
+| Reloj de cooldown | GIF 100 ms/cuadro | Loop infinito | Cultivo cosechado | GIF animado de 15 cuadros centrado en la celda, en el lugar del cultivo |
 | Hover de botón | 0.05s | `steps(2)` | Puntero | Se siente “digital”, no fluido |
 | Active de botón | 0.05s | `steps(2)` | Clic | Baja 2px |
 | Aparición de modal | Opcional 120ms | `steps(3)` | Abrir | No implementado aún |
@@ -694,6 +696,7 @@ La pantalla `/internet` representa la computadora de la granja. Hoy usa una est�
   - `hit`: se sacude 0.3s.
   - `cosechado`: se desvanece 1s.
   - `standby`: espera el cooldown de golpe (350ms).
+- **Cooldown visible:** mientras el cultivo está caído (`cosechado`) se muestra un overlay con un reloj de arena pixel y el tiempo restante en segundos (`5s`, `0.2s`; entero si falta ≥ 1s, un decimal en el último segundo). El contador se refresca cada 100 ms y aparece en **todas** las celdas que estén en cooldown a la vez.
 
 ### 4.6 Popup de cosecha
 
@@ -1046,6 +1049,8 @@ Mochila → publicar en mercado → otro jugador compra
 | Cooldown de cosecha | `10 / (1 + (nivel - 1) × 0.1)` segundos | `Cultivo.cs` |
 | Conversión | `10 Points = 1 PP Coin` | `appsettings.json` + `ConversorServicio` |
 | Saldo inicial | 0 Points / 0 PP Coins | `JugadorRepositorio` |
+
+> El cooldown de cosecha no es una espera a ciegas: se comunica al jugador con un reloj de arena y el tiempo restante (ver [§4.5](#45-celda-de-cultivo-y-barra-de-vida)).
 
 ### 6.3 Reglas de UX económica
 

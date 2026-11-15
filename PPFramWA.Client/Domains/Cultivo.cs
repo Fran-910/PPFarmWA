@@ -102,13 +102,9 @@ namespace PPFramWA.Client.Domains
             jugadorStateCultivo.__jugador!.SubirDeNivel();
         }
 
-        public async Task CooldownCultivo()
-        {
-            double cooldown = 10 / (1 + (jugadorStateCultivo.__jugador!.level - 1) * 0.1);
-
-            await Task.Delay(TimeSpan.FromSeconds(cooldown));
-            ResetCultivo();
-        }
+        // Segundos que tarda el cultivo en volver a estar listo.
+        // Se calcula con el nivel actual del jugador.
+        public double CooldownSegundos => 10 / (1 + (jugadorStateCultivo.__jugador!.level - 1) * 0.1);
 
         public async Task HitCooldown()
         {
