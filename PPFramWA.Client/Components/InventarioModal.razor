@@ -57,7 +57,14 @@
                             @onclick="() => Seleccionar(item)">
 
                         <span class="item-icono">
-                            @Icono(item.nombre)
+                            @if (EsHerramientaConImagen(item.nombre, item.tipo))
+                            {
+                                <img src="@RutaImagenHerramienta(item.nombre)" alt="@item.nombre" />
+                            }
+                            else
+                            {
+                                @Icono(item.nombre)
+                            }
                         </span>
 
                         <span class="item-nombre">
@@ -110,7 +117,14 @@
 
             <div class="detalle-contenido">
                 <div class="detalle-icono @ClaseRareza(seleccionado.idRareza)">
-                    @Icono(seleccionado.nombre)
+                    @if (EsHerramientaConImagen(seleccionado.nombre, seleccionado.tipo))
+                    {
+                        <img src="@RutaImagenHerramienta(seleccionado.nombre)" alt="@seleccionado.nombre" />
+                    }
+                    else
+                    {
+                        @Icono(seleccionado.nombre)
+                    }
                 </div>
 
                 <h2 class="detalle-nombre">@seleccionado.nombre</h2>
@@ -470,6 +484,24 @@
 
     private static string ClaseRareza(RarezaEnum rareza) =>
         $"rareza-{rareza.ToString().ToLowerInvariant()}";
+
+    private static bool EsHerramientaConImagen(string? nombre, TipoItemEnum tipo)
+    {
+        if (tipo == TipoItemEnum.Herramienta)
+            return true;
+
+        var n = nombre?.Trim().ToLowerInvariant() ?? string.Empty;
+        return n is "pala" or "pala de oro" or "pico";
+    }
+
+    private static string RutaImagenHerramienta(string? nombre)
+    {
+        var carpeta = string.IsNullOrWhiteSpace(nombre)
+            ? "default"
+            : nombre.Trim().ToLowerInvariant().Replace(" ", "-");
+
+        return $"/images/tools/{carpeta}/Main.png?v=4";
+    }
 
     private static string Icono(string nombre)
     {

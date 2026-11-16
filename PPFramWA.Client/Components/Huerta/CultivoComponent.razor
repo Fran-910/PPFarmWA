@@ -128,14 +128,14 @@
     {
         var name = jugadorState.__jugador!.recurso?.nombre?.ToLower().Replace(" ", "-") ?? "default";
         if (jugadorState.__jugador.recurso?.Id == 0) name = "default";
-        cursorActual = $"url('/images/tools/{name}/Click.png'), auto";
+        cursorActual = $"url('/images/tools/{name}/Click.png?v=4'), auto";
     }
 
     public void RestablecerAMain()
     {
         var name = jugadorState.__jugador!.recurso?.nombre?.ToLower().Replace(" ", "-") ?? "default";
         if (jugadorState.__jugador.recurso?.Id == 0) name = "default";
-        cursorActual = $"url('/images/tools/{name}/Main.png'), auto";
+        cursorActual = $"url('/images/tools/{name}/Main.png?v=4'), auto";
     }
 
 

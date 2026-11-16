@@ -32,8 +32,8 @@
     display: flex;
     flex-direction: column;
     width: 100%;
-    max-width: 680px;
-    max-height: 94vh;
+    max-width: 920px;
+    max-height: 92vh;
     background: #382419;
     border: 4px solid #140b07;
     box-shadow: inset 4px 4px 0px #5c3c28, inset -4px -4px 0px #22140c, 0 8px 0px rgba(0, 0, 0, 0.8), 0 0 0 2px #000000;
@@ -49,9 +49,9 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 12px;
     flex-shrink: 0;
-    padding: 10px 14px;
+    padding: 16px 20px;
     background: #23160e;
     border-bottom: 4px solid #140b07;
     box-shadow: inset 0 -2px 0 #3a2214;
@@ -60,7 +60,7 @@
 .modal-cabecera h1 {
     margin: 0;
     font-family: 'Press Start 2P', monospace;
-    font-size: 13px;
+    font-size: 18px;
     line-height: 1.3;
     letter-spacing: 0.5px;
     color: #ffd84d;
@@ -68,9 +68,9 @@
 }
 
 .modal-cabecera p {
-    margin: 3px 0 0;
+    margin: 6px 0 0;
     font-family: 'Silkscreen', monospace;
-    font-size: 8px;
+    font-size: 12px;
     letter-spacing: 0.2px;
     color: #bfa588;
 }
@@ -84,15 +84,15 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 28px;
-    height: 28px;
+    width: 36px;
+    height: 36px;
     padding: 0;
     background: #b92b27;
     color: #ffffff;
     border: 2px solid #520e0c;
     box-shadow: inset 2px 2px 0 #e65c58, inset -2px -2px 0 #6e1513, 1px 1px 0 #000;
     font-family: 'Press Start 2P', monospace;
-    font-size: 12px;
+    font-size: 16px;
     line-height: 1;
     text-shadow: 1px 1px 0 #000;
     cursor: pointer;
@@ -115,14 +115,14 @@
 .saldo {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     flex-shrink: 0;
-    padding: 6px 14px;
+    padding: 10px 20px;
     background: #180e09;
     border-bottom: 2px solid #2b180d;
     box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
     font-family: 'Silkscreen', monospace;
-    font-size: 9px;
+    font-size: 13px;
     color: #fce570;
 }
 
@@ -139,10 +139,10 @@
 .mensaje-error {
     flex-shrink: 0;
     margin: 0;
-    padding: 6px 14px;
+    padding: 10px 20px;
     border-bottom: 2px solid;
     font-family: 'Silkscreen', monospace;
-    font-size: 8px;
+    font-size: 12px;
     letter-spacing: 0.3px;
     text-shadow: 1px 1px 0 #000;
 }
@@ -169,19 +169,19 @@
 .modal-contenido {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding: 10px;
+    gap: 12px;
+    padding: 16px;
     overflow-y: auto;
-    max-height: 380px;
+    max-height: 68vh;
     background: #2c1b12;
     box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.6);
 }
 
 .estado-modal {
-    padding: 24px;
+    padding: 32px;
     text-align: center;
     font-family: 'Silkscreen', monospace;
-    font-size: 9px;
+    font-size: 13px;
     color: #bfa588;
 }
 
@@ -213,8 +213,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
-    padding: 8px;
+    gap: 16px;
+    padding: 14px 16px;
     background: #1e130c;
     border: 3px solid #100905;
     box-shadow: inset 2px 2px 0 #3a2517, inset -2px -2px 0 #0c0603, 1px 1px 0 rgba(0, 0, 0, 0.7);
@@ -247,12 +247,21 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 44px;
-    height: 44px;
+    width: 64px;
+    height: 64px;
     background: #121824;
     border: 3px solid #080a10;
     box-shadow: inset 3px 3px 0 #0a0d14, inset -3px -3px 0 #27344d;
-    font-size: 22px;
+    font-size: 32px;
+}
+
+.icono-recurso img,
+.item-icono img,
+.detalle-icono img {
+    width: 75%;
+    height: 75%;
+    object-fit: contain;
+    image-rendering: pixelated;
 }
 
 /* =========================================================
@@ -260,43 +269,43 @@
    ========================================================= */
 
 .detalle-recurso {
-    flex: 1 1 200px;
+    flex: 1 1 240px;
     min-width: 0;
 }
 
 .detalle-recurso h2 {
-    margin: 0 0 3px;
+    margin: 0 0 6px;
     font-family: 'Press Start 2P', monospace;
-    font-size: 10px;
+    font-size: 14px;
     color: #ffffff;
     text-shadow: 1px 1px 0 #000;
 }
 
 .detalle-recurso p {
-    margin: 0 0 4px;
+    margin: 0 0 8px;
     font-family: 'Silkscreen', monospace;
-    font-size: 8px;
-    line-height: 1.3;
+    font-size: 12px;
+    line-height: 1.5;
     color: #cfbda8;
 }
 
 .detalle-recurso .estadisticas {
     display: inline-block;
-    margin-bottom: 4px;
-    padding: 2px 6px;
+    margin-bottom: 8px;
+    padding: 5px 10px;
     background: #120b06;
     border: 1px solid #382012;
     border-radius: 2px;
     font-family: 'Silkscreen', monospace;
-    font-size: 7.5px;
-    line-height: 1.4;
+    font-size: 11px;
+    line-height: 1.5;
     color: #f6c876;
 }
 
 .detalle-recurso strong {
     display: block;
     font-family: 'Press Start 2P', monospace;
-    font-size: 8.5px;
+    font-size: 12px;
     color: #ffe66d;
     text-shadow: 1px 1px 0 #000;
 }
@@ -308,22 +317,22 @@
 .acciones-tienda {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 12px;
     flex-shrink: 0;
 }
 
 .acciones-tienda label {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 4px;
     font-family: 'Silkscreen', monospace;
-    font-size: 8px;
+    font-size: 11px;
     color: #d1b99f;
 }
 
 .acciones-tienda input[type="number"] {
-    width: 44px;
-    padding: 4px 2px;
+    width: 60px;
+    padding: 8px 4px;
     background: #0f0906;
     border: 2px solid #4a2c1b;
     border-radius: 0;
@@ -331,7 +340,7 @@
     outline: none;
     box-shadow: inset 1px 1px 0 #000;
     font-family: 'Press Start 2P', monospace;
-    font-size: 8px;
+    font-size: 12px;
     text-align: center;
     text-shadow: 1px 1px 0 #000;
 }
@@ -348,9 +357,9 @@
 .boton-secundario {
     border: 2px solid #0d381b;
     border-radius: 0;
-    padding: 7px 10px;
+    padding: 10px 16px;
     font-family: 'Press Start 2P', monospace;
-    font-size: 8.5px;
+    font-size: 11px;
     letter-spacing: 0.5px;
     text-transform: uppercase;
     text-shadow: 1px 1px 0 #000;
@@ -399,9 +408,9 @@
 .boton-equipar {
     border: 2px solid #6b4c1a;
     border-radius: 0;
-    padding: 7px 10px;
+    padding: 10px 16px;
     font-family: 'Press Start 2P', monospace;
-    font-size: 8.5px;
+    font-size: 11px;
     letter-spacing: 0.5px;
     text-transform: uppercase;
     text-shadow: 1px 1px 0 #000;
@@ -484,11 +493,11 @@
 
 .inventario-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
-    gap: 10px;
-    padding: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 14px;
+    padding: 18px;
     overflow-y: auto;
-    max-height: 62vh;
+    max-height: 68vh;
     background: #2c1b12;
 }
 
@@ -498,10 +507,10 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 9px;
+    gap: 12px;
     min-width: 0;
-    min-height: 145px;
-    padding: 12px 8px;
+    min-height: 190px;
+    padding: 16px 12px;
     color: #f7eed7;
     background: #1e130c;
     border: 3px solid #100905;
@@ -526,17 +535,17 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 58px;
-    height: 58px;
+    width: 72px;
+    height: 72px;
     background: #121824;
     border: 3px solid #080a10;
     box-shadow: inset 3px 3px 0 #0a0d14, inset -3px -3px 0 #27344d;
-    font-size: 30px;
+    font-size: 38px;
 }
 
 .item-nombre {
     font-family: 'Press Start 2P', monospace;
-    font-size: 8px;
+    font-size: 11px;
     line-height: 1.6;
     text-align: center;
     overflow-wrap: anywhere;
@@ -544,21 +553,21 @@
 
 .item-tipo {
     color: #cfbda8;
-    font-size: 9px;
+    font-size: 12px;
     text-align: center;
 }
 
 .item-cantidad {
-    padding: 3px 7px;
+    padding: 4px 10px;
     background: #403016;
     border: 1px solid #99752e;
     color: #ffe66d;
-    font-size: 10px;
+    font-size: 12px;
 }
 
 .item-valor {
     color: #7aff9b;
-    font-size: 9px;
+    font-size: 12px;
 }
 
 /* =========================================
@@ -578,12 +587,12 @@
 .modal-detalles,
 .modal-confirmar-venta {
     width: 100%;
-    max-width: 480px;
+    max-width: 600px;
 }
 
 .detalle-contenido,
 .confirmacion-contenido {
-    padding: 18px;
+    padding: 24px;
     overflow-y: auto;
     background: #2c1b12;
     color: #f7eed7;
@@ -597,40 +606,40 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 82px;
-    height: 82px;
-    margin: 0 auto 14px;
+    width: 96px;
+    height: 96px;
+    margin: 0 auto 16px;
     background: #121824;
     border: 4px solid #100905;
     box-shadow: inset 3px 3px 0 #27344d;
-    font-size: 42px;
+    font-size: 48px;
 }
 
 .detalle-nombre {
-    margin: 8px 0;
+    margin: 10px 0;
     color: #ffd84d;
     font-family: 'Press Start 2P', monospace;
-    font-size: 13px;
+    font-size: 16px;
     line-height: 1.8;
     overflow-wrap: anywhere;
 }
 
 .detalle-rareza {
     display: inline-block;
-    margin-bottom: 12px;
-    padding: 5px 9px;
+    margin-bottom: 14px;
+    padding: 6px 12px;
     background: #180e09;
     border: 1px solid #5c3c28;
     color: #f6c876;
     font-family: 'Silkscreen', monospace;
-    font-size: 10px;
+    font-size: 12px;
 }
 
 .detalle-descripcion {
-    margin: 8px 0 18px;
+    margin: 10px 0 20px;
     color: #cfbda8;
     font-family: 'Silkscreen', monospace;
-    font-size: 10px;
+    font-size: 13px;
     line-height: 1.8;
     overflow-wrap: anywhere;
 }
@@ -642,16 +651,16 @@
 .detalle-estadisticas {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    gap: 10px;
     text-align: left;
 }
 
     .detalle-estadisticas > div {
         display: flex;
         flex-direction: column;
-        gap: 7px;
+        gap: 8px;
         min-width: 0;
-        padding: 10px;
+        padding: 12px;
         background: #180e09;
         border: 2px solid #4a2c1b;
     }
@@ -659,13 +668,13 @@
     .detalle-estadisticas span {
         color: #bfa588;
         font-family: 'Silkscreen', monospace;
-        font-size: 9px;
+        font-size: 11px;
     }
 
     .detalle-estadisticas strong {
         color: #ffe66d;
         font-family: 'Press Start 2P', monospace;
-        font-size: 8px;
+        font-size: 11px;
         line-height: 1.7;
         overflow-wrap: anywhere;
     }
@@ -678,12 +687,12 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 9px;
-    margin-top: 20px;
+    gap: 12px;
+    margin-top: 24px;
 }
 
     .detalle-acciones button {
-        min-height: 36px;
+        min-height: 42px;
     }
 
 /* =========================================
@@ -692,7 +701,7 @@
 
 .confirmacion-contenido > p {
     font-family: 'Silkscreen', monospace;
-    font-size: 10px;
+    font-size: 13px;
     line-height: 1.8;
 }
 
@@ -703,28 +712,28 @@
 .campo-cantidad {
     display: flex;
     flex-direction: column;
-    gap: 7px;
-    margin: 16px 0;
+    gap: 8px;
+    margin: 18px 0;
     color: #cfbda8;
     font-family: 'Silkscreen', monospace;
-    font-size: 10px;
+    font-size: 12px;
 }
 
     .campo-cantidad input {
         width: 100%;
-        padding: 10px;
+        padding: 12px;
         color: #fff;
         background: #0f0906;
         border: 2px solid #6b4c1a;
         font-family: 'Press Start 2P', monospace;
-        font-size: 11px;
+        font-size: 13px;
     }
 
 .resumen-venta {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: 12px;
+    gap: 12px;
+    padding: 14px;
     background: #180e09;
     border: 2px solid #5c3c28;
 }
@@ -733,9 +742,9 @@
         display: flex;
         flex-wrap: wrap;
         justify-content: space-between;
-        gap: 8px;
+        gap: 10px;
         font-family: 'Silkscreen', monospace;
-        font-size: 10px;
+        font-size: 12px;
     }
 
     .resumen-venta span {
@@ -752,7 +761,7 @@
 
 .aviso-venta {
     color: #bfa588;
-    font-size: 9px !important;
+    font-size: 11px !important;
 }
 
 /* =========================================

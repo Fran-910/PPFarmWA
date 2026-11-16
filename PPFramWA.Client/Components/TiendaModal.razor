@@ -91,7 +91,14 @@
 
                         <!-- ICONO -->
                         <div class="icono-recurso">
-                            @Icono(recurso.nombre)
+                            @if (EsHerramientaConImagen(recurso.nombre, recurso.tipo))
+                            {
+                                <img src="@RutaImagenHerramienta(recurso.nombre)" alt="@recurso.nombre" />
+                            }
+                            else
+                            {
+                                @Icono(recurso.nombre)
+                            }
                         </div>
 
 
@@ -356,6 +363,24 @@
         return $"rareza-{r.ToString().ToLowerInvariant()}";
     }
 
+
+    private static bool EsHerramientaConImagen(string? nombre, TipoItemEnum tipo)
+    {
+        if (tipo == TipoItemEnum.Herramienta)
+            return true;
+
+        var n = nombre?.Trim().ToLowerInvariant() ?? string.Empty;
+        return n is "pala" or "pala de oro" or "pico";
+    }
+
+    private static string RutaImagenHerramienta(string? nombre)
+    {
+        var carpeta = string.IsNullOrWhiteSpace(nombre)
+            ? "default"
+            : nombre.Trim().ToLowerInvariant().Replace(" ", "-");
+
+        return $"/images/tools/{carpeta}/Main.png?v=4";
+    }
 
     // Devuelve un emoji dependiendo del nombre del recurso
     private static string Icono(string n)

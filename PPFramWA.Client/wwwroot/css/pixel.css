@@ -472,31 +472,53 @@ body {
     background-color: #388e3c;
 }
 
+.btn-cerrar-sesion {
+    background-color: var(--tf-red);
+    border-color: var(--tf-red-border);
+    box-shadow: inset 2px 2px 0 var(--tf-red-bevel-hi), inset -2px -2px 0 var(--tf-red-bevel-lo), 0 3px 0 #000;
+}
+
+.btn-cerrar-sesion:hover {
+    background-color: var(--tf-red-hover);
+    box-shadow: inset 2px 2px 0 var(--tf-red-bevel-hi), inset -2px -2px 0 var(--tf-red-bevel-lo), 0 4px 0 #000;
+}
+
+.btn-cerrar-sesion:active {
+    box-shadow: inset 2px 2px 0 var(--tf-red-bevel-lo), inset -2px -2px 0 var(--tf-red-bevel-hi), 0 1px 0 #000;
+}
+
 /* ============================================================================
    MENSAJE DE GUARDADO (Home.razor)
    ============================================================================ */
 
 .mensaje-guardado {
-    margin-top: 14px;
-    padding: 6px;
-    border: 2px solid;
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    max-width: 320px;
+    margin: 0;
+    padding: 12px 16px;
+    border: 3px solid;
+    box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.12), 0 4px 0 rgba(0, 0, 0, 0.8);
     font-family: var(--tf-font-retro);
-    font-size: 8px;
-    line-height: 1.4;
-    text-align: center;
+    font-size: 11px;
+    line-height: 1.5;
+    text-align: left;
     text-transform: uppercase;
+    z-index: 1500;
+    pointer-events: none;
 }
 
 .mensaje-guardado.ok {
-    color: #4ade80;
+    color: #7aff9b;
     background: #142817;
-    border-color: #22543d;
+    border-color: #258a46;
 }
 
 .mensaje-guardado.error {
-    color: #ffcdd2;
-    background: #3a1c1c;
-    border-color: #e53935;
+    color: #ff9d97;
+    background: #3a1512;
+    border-color: #b92b27;
 }
 
 /* ============================================================================
@@ -505,16 +527,23 @@ body {
 
 /* Slot del item equipado. Antes usaba la imagen EquippedItemFrame.png; ahora es
    un panel de madera con anillo dorado, igual que el resto de la HUD. */
+.equipped-hud {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 6px;
+}
+
 .equipped-frame {
-    position: fixed;
-    right: 20px;
-    bottom: 20px;
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
     width: 76px;
     height: 76px;
     padding: 7px;
+    margin-bottom: 4px;
     background: var(--tf-card);
     border: 3px solid var(--tf-panel-deep);
     box-shadow: inset 3px 3px 0 var(--tf-card-hi), inset -3px -3px 0 var(--tf-card-lo), inset 0 0 0 2px #451a03, 0 4px 0 #000;
@@ -540,6 +569,32 @@ body {
     image-rendering: pixelated;
     position: relative;
     z-index: 1;
+}
+
+.durability {
+    margin-top: 6px;
+    text-align: center;
+    pointer-events: none;
+    z-index: 101;
+}
+
+.durability p {
+    margin: 0;
+    font-family: var(--tf-font-pixel);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--tf-gold);
+    letter-spacing: 1px;
+    text-shadow:
+        -2px -2px 0 #000,
+         2px -2px 0 #000,
+        -2px  2px 0 #000,
+         2px  2px 0 #000,
+        -2px  0   0 #000,
+         2px  0   0 #000,
+         0   -2px 0 #000,
+         0    2px 0 #000,
+         3px  3px 0 rgba(0, 0, 0, 0.75);
 }
 
 /* ============================================================================

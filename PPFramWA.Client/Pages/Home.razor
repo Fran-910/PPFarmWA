@@ -87,20 +87,23 @@
                                       Label="@LabelGuardar"
                                       Class="btn-guardar" />
                     </li>
-                    <li><CustomButton onclick="CerrarSesion" 
-                        Label="Cerrar Sesión">
-                        </CustomButton></li>
+
+                    <li class="jugador-accion jugador-cerrar-sesion">
+                        <CustomButton OnClick="CerrarSesion"
+                                      Label="Cerrar Sesión"
+                                      Class="btn-cerrar-sesion" />
+                    </li>
 
                 </ul>
-
-                @if (!string.IsNullOrEmpty(mensajeGuardado))
-                {
-                    <p class="@ClaseMensajeGuardado">
-                        @mensajeGuardado
-                    </p>
-                }
             </nav>
         </div>
+        }
+
+        @if (!string.IsNullOrEmpty(mensajeGuardado))
+        {
+            <p class="@ClaseMensajeGuardado">
+                @mensajeGuardado
+            </p>
         }
 
         @if (recursos is not null)
@@ -114,18 +117,20 @@
 
                 <HuertaCeldasComponent />
 
-                <div class="equipped-frame">
-                    <img src="/images/tools/@(((jugadorState.__jugador.recurso?.Id ?? 0) == 0) ? "default" : jugadorState.__jugador.recurso.nombre.ToLower().Replace(" ", "-"))/Main.png" />
-                </div>
-                <div class="durability">
-                    @if (jugadorState.__jugador.currentItem != null && jugadorState.__jugador.currentItem.durabilidad > 0)
-                    {
-                        <p>@jugadorState.__jugador.currentItem.durabilidad / @(jugadorState.__jugador.recurso?.durabilidad ?? 0)</p>
-                    }
-                    else
-                    {
-                        <p>0</p>
-                    }
+                <div class="equipped-hud">
+                    <div class="equipped-frame">
+                        <img src="/images/tools/@(((jugadorState.__jugador.recurso?.Id ?? 0) == 0) ? "default" : jugadorState.__jugador.recurso.nombre.ToLower().Replace(" ", "-"))/Main.png?v=4" />
+                    </div>
+                    <div class="durability">
+                        @if (jugadorState.__jugador.currentItem != null && jugadorState.__jugador.currentItem.durabilidad > 0)
+                        {
+                            <p>@jugadorState.__jugador.currentItem.durabilidad / @(jugadorState.__jugador.recurso?.durabilidad ?? 0)</p>
+                        }
+                        else
+                        {
+                            <p>0</p>
+                        }
+                    </div>
                 </div>
 
             </div>

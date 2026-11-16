@@ -59,14 +59,11 @@
    ========================================================= */
 .barra-lateral {
     display: flex;
-    /* Se cambió el align-items de "center" a un "flex-start" */
-    align-items: flex-start;
-    /* Se cambió el justify-content de "center" a un "flex-start" */
+    align-items: stretch;
     justify-content: flex-start;
     flex-shrink: 0;
     width: clamp(180px, 17vw, 260px);
-    /* El padding se aumentó de: padding: 20px 0; a un padding: 55px 0 20px 0;*/
-    padding: 55px 0 20px 0;
+    padding: 68px 0 20px 0;
     background: #2e5d3b;
     border-right: 4px solid #1c1c1c;
     box-shadow: inset -2px 0 0 #1c4d2e, inset 2px 0 0 #3d7a4d;
@@ -78,25 +75,27 @@
     .barra-lateral nav {
         display: flex;
         flex-direction: column;
-        /* Se cambió de space-between a flex-start */
         justify-content: flex-start;
+        flex: 1;
         width: 100%;
-        height: 100%;
         text-align: left;
     }
 
     .barra-lateral ul {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
         margin: 0;
-        padding: 0 10px;
+        padding: 0 12px;
         list-style: none;
     }
 
 /* --- Identidad del jugador --- */
 .jugador-nombre {
-    padding-bottom: 8px;
-    margin: 10px;
+    padding-bottom: 10px;
+    margin: 0 0 12px 0;
     border-bottom: 2px solid #1c4d2e;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
     letter-spacing: 1px;
     color: #fde047;
@@ -107,16 +106,19 @@
 /* Nivel y experiencia van en filas separadas, con un divisor entre ambas
    para que no se lean como un solo bloque de texto. */
 .jugador-nivel {
-    font-size: 9px;
+    font-size: 11px;
+    line-height: 1.5;
     color: #d7d7d7;
     text-shadow: 1px 1px 0 #000;
 }
 
 .jugador-xp {
-    margin-top: 6px;
-    padding-top: 6px;
+    margin-top: 10px;
+    padding-top: 10px;
+    margin-bottom: 6px;
     border-top: 1px dashed rgba(255, 255, 255, 0.22);
-    font-size: 9px;
+    font-size: 11px;
+    line-height: 1.5;
     color: #d7d7d7;
     text-shadow: 1px 1px 0 #000;
 }
@@ -125,9 +127,9 @@
 .jugador-moneda {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding-top: 4px;
-    font-size: 9px;
+    gap: 10px;
+    margin-top: 10px;
+    font-size: 11px;
 }
 
 /* PP = puntos cosechados (gris plateado) */
@@ -136,10 +138,10 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 24px;
-    height: 24px;
+    width: 28px;
+    height: 28px;
     font-family: var(--tf-font-pixel);
-    font-size: 8px;
+    font-size: 9px;
     font-weight: 700;
 }
 
@@ -159,7 +161,7 @@
 }
 
 .coin-valor {
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
     color: #fff;
     text-shadow: 1px 1px 0 #000;
@@ -168,6 +170,59 @@
 /* --- Botones de accion --- */
 .jugador-accion {
     margin-top: 16px;
+}
+
+.jugador-cerrar-sesion {
+    margin-top: auto;
+    padding-top: 16px;
+}
+
+::deep .btn-cerrar-sesion {
+    background-color: var(--tf-red);
+    border-color: var(--tf-red-border);
+    box-shadow: inset 2px 2px 0 var(--tf-red-bevel-hi), inset -2px -2px 0 var(--tf-red-bevel-lo), 0 3px 0 #000;
+}
+
+::deep .btn-cerrar-sesion:hover {
+    background-color: var(--tf-red-hover);
+    box-shadow: inset 2px 2px 0 var(--tf-red-bevel-hi), inset -2px -2px 0 var(--tf-red-bevel-lo), 0 4px 0 #000;
+}
+
+::deep .btn-cerrar-sesion:active {
+    box-shadow: inset 2px 2px 0 var(--tf-red-bevel-lo), inset -2px -2px 0 var(--tf-red-bevel-hi), 0 1px 0 #000;
+}
+
+.mensaje-guardado {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    left: auto;
+    top: auto;
+    transform: none;
+    max-width: 320px;
+    margin: 0;
+    padding: 12px 16px;
+    border: 3px solid;
+    box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.12), 0 4px 0 rgba(0, 0, 0, 0.8);
+    font-family: var(--tf-font-retro);
+    font-size: 11px;
+    line-height: 1.5;
+    text-align: left;
+    text-transform: uppercase;
+    z-index: 1500;
+    pointer-events: none;
+}
+
+.mensaje-guardado.ok {
+    color: #7aff9b;
+    background: #142817;
+    border-color: #258a46;
+}
+
+.mensaje-guardado.error {
+    color: #ff9d97;
+    background: #3a1512;
+    border-color: #b92b27;
 }
 
 /* =========================================================
@@ -182,6 +237,236 @@
     min-width: 0;
     padding: clamp(10px, 1.5vw, 20px);
     box-sizing: border-box;
+}
+
+.equipped-hud {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 6px;
+}
+
+.equipped-frame {
+    position: relative !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    top: auto !important;
+    margin-bottom: 4px;
+}
+
+.durability {
+    margin-top: 6px;
+    text-align: center;
+    pointer-events: none;
+    z-index: 101;
+}
+
+.durability p {
+    margin: 0;
+    font-family: var(--tf-font-pixel);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--tf-gold);
+    letter-spacing: 1px;
+    text-shadow:
+        -2px -2px 0 #000,
+         2px -2px 0 #000,
+        -2px  2px 0 #000,
+         2px  2px 0 #000,
+        -2px  0   0 #000,
+         2px  0   0 #000,
+         0   -2px 0 #000,
+         0    2px 0 #000,
+         3px  3px 0 rgba(0, 0, 0, 0.75);
+}
+
+/* --- Modales (Tienda e Inventario) --- */
+::deep .modal-juego {
+    max-width: 920px;
+    max-height: 92vh;
+}
+
+::deep .modal-detalles,
+::deep .modal-confirmar-venta {
+    max-width: 600px;
+}
+
+::deep .modal-cabecera {
+    padding: 16px 20px;
+}
+
+::deep .modal-cabecera h1 {
+    font-size: 18px;
+}
+
+::deep .modal-cabecera p {
+    margin: 6px 0 0;
+    font-size: 12px;
+}
+
+::deep .boton-cerrar {
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+}
+
+::deep .saldo {
+    padding: 10px 20px;
+    font-size: 13px;
+}
+
+::deep .mensaje-exito,
+::deep .mensaje-error {
+    padding: 10px 20px;
+    font-size: 12px;
+}
+
+::deep .modal-contenido {
+    gap: 12px;
+    padding: 16px;
+    max-height: 68vh;
+}
+
+::deep .estado-modal {
+    padding: 32px;
+    font-size: 13px;
+}
+
+::deep .tarjeta-recurso {
+    gap: 16px;
+    padding: 14px 16px;
+}
+
+::deep .icono-recurso {
+    width: 64px;
+    height: 64px;
+    font-size: 32px;
+}
+
+::deep .icono-recurso img,
+::deep .item-icono img,
+::deep .detalle-icono img {
+    width: 75%;
+    height: 75%;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+::deep .detalle-recurso h2 {
+    margin: 0 0 6px;
+    font-size: 14px;
+}
+
+::deep .detalle-recurso p {
+    margin: 0 0 8px;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+::deep .detalle-recurso .estadisticas {
+    margin-bottom: 8px;
+    padding: 5px 10px;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+::deep .detalle-recurso strong {
+    font-size: 12px;
+}
+
+::deep .acciones-tienda {
+    gap: 12px;
+}
+
+::deep .acciones-tienda label {
+    gap: 4px;
+    font-size: 11px;
+}
+
+::deep .acciones-tienda input[type="number"] {
+    width: 60px;
+    padding: 8px 4px;
+    font-size: 12px;
+}
+
+::deep .boton-primario,
+::deep .boton-secundario,
+::deep .boton-equipar {
+    padding: 10px 16px;
+    font-size: 11px;
+}
+
+::deep .inventario-grid {
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 14px;
+    padding: 18px;
+    max-height: 68vh;
+}
+
+::deep .item-tarjeta {
+    gap: 12px;
+    min-height: 190px;
+    padding: 16px 12px;
+}
+
+::deep .item-icono {
+    width: 72px;
+    height: 72px;
+    font-size: 38px;
+}
+
+::deep .item-nombre {
+    font-size: 11px;
+}
+
+::deep .item-tipo,
+::deep .item-cantidad,
+::deep .item-valor {
+    font-size: 12px;
+}
+
+::deep .detalle-contenido,
+::deep .confirmacion-contenido {
+    padding: 24px;
+}
+
+::deep .detalle-icono {
+    width: 96px;
+    height: 96px;
+    font-size: 48px;
+}
+
+::deep .detalle-nombre {
+    font-size: 16px;
+}
+
+::deep .detalle-rareza {
+    font-size: 12px;
+}
+
+::deep .detalle-descripcion {
+    font-size: 13px;
+}
+
+::deep .detalle-estadisticas span,
+::deep .detalle-estadisticas strong {
+    font-size: 11px;
+}
+
+::deep .confirmacion-contenido > p {
+    font-size: 13px;
+}
+
+::deep .campo-cantidad,
+::deep .resumen-venta > div {
+    font-size: 12px;
+}
+
+::deep .campo-cantidad input {
+    padding: 12px;
+    font-size: 13px;
 }
 
 /* Cabecera: nombre de la pantalla + version, sobre el pasto */
@@ -229,6 +514,7 @@
         /* La lista pasa a flujo horizontal para no comerse la pantalla */
         .barra-lateral ul {
             display: flex;
+            flex-direction: row;
             flex-wrap: wrap;
             align-items: center;
             gap: 8px 12px;
@@ -265,6 +551,10 @@
         margin-top: 0;
         flex: 1 1 calc(50% - 10px);
         min-width: 120px;
+    }
+
+    .jugador-cerrar-sesion {
+        padding-top: 0;
     }
     .home-content:not(:has(.barra-lateral)) .game-container {
         /*Se modificó para la alineación con el botón menú*/
