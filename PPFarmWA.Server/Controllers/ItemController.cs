@@ -51,7 +51,7 @@ namespace PPFarmWA.Server.Controllers
             var items = await _repositorio.GetInventarioJugadorAsync(idJugador);
 
             var resultado = items
-                .Where(item => item.VentaId == null)
+                .Where(item => item.VentaId == null && item.cantidad > 0)
                 .Join(
                     _context.Recursos,
                     item => item.RecursoId,

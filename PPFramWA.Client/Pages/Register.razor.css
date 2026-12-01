@@ -41,8 +41,23 @@
     font-size: 8px;
 }
 
-@media (max-width: 480px) {
+.pf-panel > .pf-error {
+    margin: 12px 14px 0;
+}
+
+@media (max-width: 640px) {
     .pf-body {
-        padding: 12px;
+        padding: 14px 12px;
+    }
+
+    .pf-panel > .pf-error {
+        margin: 10px 12px 0;
+    }
+
+    .boton-primario,
+    .custom-btn.volver {
+        min-height: 44px;
+        padding: 12px 10px;
+        font-size: 10px;
     }
 }

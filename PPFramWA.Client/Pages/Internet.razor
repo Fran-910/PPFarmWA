@@ -1,162 +1,263 @@
 ﻿@page "/internet"
+@implements IDisposable
 
 @inject JugadorServicio JugadorService
 @inject JugadorState JugadorState
 @inject ComercioServicio ComercioServicio
 @inject NavigationManager navigationManager
 
-<div class="internet-container">
-    <div class="main-section">
+<PageTitle>PP Farm OS</PageTitle>
 
-        <div class="sidebar">
+<div class="os-screen">
+    <!-- ESCRITORIO -->
+    <div class="os-desktop" @onclick="CerrarMenuInicio">
 
-            <button class="nav-btn @(!mostrarIntercambio ? "active" : "")"
-                    @onclick="MostrarPrincipal">
-                Convertir
+        <!-- ACCESOS DIRECTOS -->
+        <div class="desktop-icons" @onclick:stopPropagation="true">
+            <button type="button"
+                    class="desktop-shortcut @(mostrarConversor ? "active" : "")"
+                    @onclick="AbrirConversor"
+                    @ondblclick="AbrirConversor">
+                <span class="shortcut-icon-box shortcut-convert">💱</span>
+                <span class="shortcut-label">Conversor</span>
             </button>
 
-            <button class="nav-btn @(mostrarIntercambio ? "active" : "")"
-                    @onclick="MostrarIntercambio">
-                Intercambiar
+            <button type="button"
+                    class="desktop-shortcut @(mostrarIntercambios ? "active" : "")"
+                    @onclick="AbrirIntercambios"
+                    @ondblclick="AbrirIntercambios">
+                <span class="shortcut-icon-box shortcut-market">🏪</span>
+                <span class="shortcut-label">Intercambios</span>
             </button>
-
-            <button class="nav-btn" @onclick="AbrirConfiguracion">
-                ⚙️ Configuración
-            </button>
-
         </div>
 
-        <div class="content-area">
+        <!-- MODAL: CONVERSOR DE POINTS A PP COINS -->
+        @if (mostrarConversor)
+        {
+            <div class="os-modal-overlay" @onclick:stopPropagation="true">
+                <section class="win-window" role="dialog" aria-modal="true" aria-label="Conversor de Points a PP Coins">
+                    <header class="win-titlebar">
+                        <div class="win-titlebar-left">
+                            <span class="win-titlebar-icon">💱</span>
+                            <span>Conversor — Points a PP Coins</span>
+                        </div>
+                        <button type="button" class="win-close-btn" @onclick="CerrarConversor" aria-label="Cerrar">X</button>
+                    </header>
 
-            <div style="background-color:#f1f8ff; color:#000; padding:10px; border-radius:5px; margin-bottom:20px; border:2px solid #404040;">
-                <strong>Tus saldos:</strong>
-                🪙 @saldoPoints Points |
-                💰 @saldoPPCoins.ToString("N0") PP Coins
+                    <div class="win-body">
+                        <div class="win-balance-box">
+                            <div>
+                                <strong>Tus saldos:</strong>
+                                🪙 @saldoPoints Points |
+                                💰 @saldoPPCoins.ToString("N0") PP Coins
+                            </div>
+                            <hr />
+                            <div>
+                                <strong>Límite global de PP Coins:</strong>
+                                @LimiteGlobalPPCoins.ToString("N0")
+                            </div>
+                        </div>
 
-                <hr />
+                        @if (!string.IsNullOrWhiteSpace(mensaje))
+                        {
+                            <p class="@claseMensaje">@mensaje</p>
+                        }
 
-                <strong>Límite global de PP Coins:</strong>
-                @LimiteGlobalPPCoins.ToString("N0")
+                        <div class="form-group">
+                            <label for="pointsInput">Points a convertir:</label>
+                            <input id="pointsInput"
+                                   type="number"
+                                   @bind="PuntosAConvertir"
+                                   @bind:event="oninput"
+                                   min="0"
+                                   max="@saldoPoints"
+                                   disabled="@ocupado" />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="equivInput">Equivalente en PP Coins:</label>
+                            <input id="equivInput"
+                                   type="text"
+                                   disabled
+                                   value="@EquivalentePPCoints" />
+                        </div>
+
+                        <p class="tasa-info">
+                            Tasa de conversión: 10 Points = 1 PP Coin
+                        </p>
+
+                        <div class="win-actions">
+                            <button type="button"
+                                    class="action-btn"
+                                    disabled="@(!PuedeConvertir)"
+                                    @onclick="ConfirmarConversionAsync">
+                                @(ocupado ? "Procesando..." : "Confirmar Conversión")
+                            </button>
+
+                            <button type="button"
+                                    class="action-btn"
+                                    disabled="@ocupado"
+                                    @onclick="CerrarConversor">
+                                Cerrar
+                            </button>
+                        </div>
+
+                        <div class="win-history">
+                            <h3>Últimas conversiones</h3>
+
+                            @if (historialConversiones.Count == 0)
+                            {
+                                <p class="history-empty">No hay conversiones recientes.</p>
+                            }
+                            else
+                            {
+                                <ul class="item-list">
+                                    @foreach (var conv in historialConversiones)
+                                    {
+                                        <li>⏱️ @conv</li>
+                                    }
+                                </ul>
+                            }
+                        </div>
+                    </div>
+
+                    <footer class="win-statusbar">
+                        <span>@(sincronizando ? "Sincronizando partida..." : ocupado ? "Procesando operación..." : "Listo")</span>
+                        <span>PP Farm OS 98</span>
+                    </footer>
+                </section>
+            </div>
+        }
+
+        <!-- MODAL: INTERCAMBIOS -->
+        @if (mostrarIntercambios)
+        {
+            <div class="os-modal-overlay" @onclick:stopPropagation="true">
+                <section class="win-window win-window-market" role="dialog" aria-modal="true" aria-label="Mercado de Intercambios">
+                    <header class="win-titlebar">
+                        <div class="win-titlebar-left">
+                            <span class="win-titlebar-icon">🏪</span>
+                            <span>Mercado de Intercambios — PP Farm OS</span>
+                        </div>
+                        <button type="button" class="win-close-btn" @onclick="CerrarIntercambios" aria-label="Cerrar">X</button>
+                    </header>
+
+                    <div class="win-body win-body-market">
+                        <Intercambios OnClose="CerrarIntercambios" />
+                    </div>
+
+                    <footer class="win-statusbar">
+                        <span>Conectado al mercado de jugadores</span>
+                        <span>PP Farm OS 98</span>
+                    </footer>
+                </section>
+            </div>
+        }
+
+        <!-- MENÚ INICIO -->
+        @if (mostrarMenuInicio)
+        {
+            <div class="start-menu" @onclick:stopPropagation="true">
+                <div class="start-menu-banner">
+                    <span>PP FARM OS</span>
+                </div>
+
+                <div class="start-menu-items">
+                    <button type="button" class="start-menu-item" @onclick="AbrirConversor">
+                        <span>💱</span>
+                        <span>Conversor de Points</span>
+                    </button>
+
+                    <button type="button" class="start-menu-item" @onclick="AbrirIntercambios">
+                        <span>🏪</span>
+                        <span>Mercado de Intercambios</span>
+                    </button>
+
+                    <div class="start-menu-sep"></div>
+
+                    <button type="button" class="start-menu-item start-menu-power" @onclick="ApagarComputadora">
+                        <span>⏻</span>
+                        <span>Apagar (Volver a la huerta)</span>
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- BARRA DE TAREAS -->
+    <footer class="os-taskbar">
+        <button type="button"
+                class="start-btn @(mostrarMenuInicio ? "active" : "")"
+                @onclick="AlternarMenuInicio">
+            <img src="/images/os/ppfarm-os-logo.png" alt="PP Farm OS" class="start-logo" />
+            <span>PP Farm</span>
+        </button>
+
+        <div class="taskbar-divider"></div>
+
+        <div class="taskbar-tasks">
+            @if (mostrarConversor)
+            {
+                <button type="button" class="taskbar-tab active" @onclick="AbrirConversor">
+                    <span>💱</span>
+                    <span>Conversor</span>
+                </button>
+            }
+
+            @if (mostrarIntercambios)
+            {
+                <button type="button" class="taskbar-tab active" @onclick="AbrirIntercambios">
+                    <span>🏪</span>
+                    <span>Intercambios</span>
+                </button>
+            }
+        </div>
+
+        <div class="taskbar-right">
+            <div class="taskbar-tray" title="Saldos actuales">
+                <span class="tray-balance">🪙 @saldoPoints</span>
+                <span class="tray-sep">|</span>
+                <span class="tray-balance">💰 @saldoPPCoins.ToString("N0")</span>
+                <span class="tray-sep">|</span>
+                <span class="tray-clock">@horaActual</span>
             </div>
 
-            @if (!string.IsNullOrWhiteSpace(mensaje))
-            {
-                <p class="@claseMensaje">@mensaje</p>
-            }
-
-            @if (!mostrarIntercambio)
-            {
-                <div class="convertir-view">
-
-                    <h2>Convertir Points a PP Coins</h2>
-
-                    <div class="form-group">
-                        <label>Points a convertir:</label>
-
-                        <input type="number"
-                               @bind="PuntosAConvertir"
-                               @bind:event="oninput"
-                               min="0"
-                               max="@saldoPoints"
-                               disabled="@ocupado" />
-                    </div>
-
-                    <div class="form-group">
-                        <label>Equivalente en PP Coins:</label>
-
-                        <input type="text"
-                               disabled
-                               value="@EquivalentePPCoints" />
-                    </div>
-
-                    <p>
-                        Tasa de conversión:
-                        10 Points = 1 PP Coin
-                    </p>
-
-                    <button class="action-btn"
-                            disabled="@(!PuedeConvertir)"
-                            @onclick="ConfirmarConversionAsync">
-
-                        @(ocupado
-                            ? "Procesando..."
-                            : "Confirmar Conversión")
-
-                    </button>
-
-                    <div style="margin-top:30px;border-top:2px solid #eee;padding-top:15px;">
-
-                        <h3>Últimas conversiones</h3>
-
-                        @if (historialConversiones.Count == 0)
-                        {
-                            <p>No hay conversiones recientes.</p>
-                        }
-                        else
-                        {
-                            <ul class="item-list">
-                                @foreach (var conv in historialConversiones)
-                                {
-                                    <li>⏱️ @conv</li>
-                                }
-                            </ul>
-                        }
-
-                    </div>
-                </div>
-            }
-            else
-            {
-                <div class="intercambiar-view">
-
-                    <h2>Mercado de Intercambio</h2>
-
-                    <p>
-                        Accedé al mercado para ver los intercambios disponibles.
-                    </p>
-
-                    <button class="action-btn" @onclick="IrAIntercambios">
-                        🛒 Abrir mercado
-                    </button>
-
-                    <button class="action-btn" @onclick="MostrarPrincipal">
-                        ← Volver
-                    </button>
-
-                </div>
-            }
-
+            <button type="button"
+                    class="power-btn"
+                    title="Apagar computadora y volver a la huerta"
+                    @onclick="ApagarComputadora">
+                <span>⏻</span>
+                <span>Apagar</span>
+            </button>
         </div>
-    </div>
+    </footer>
 </div>
 
-<ConfiguracionModal @bind-Mostrar="mostrarModalConfig" />
-
 @code {
+    [Parameter]
+    public EventCallback OnCerrar { get; set; }
 
-    private bool mostrarIntercambio = false;
+    private bool mostrarConversor;
+    private bool mostrarIntercambios;
+    private bool mostrarMenuInicio;
 
     private int idJugador;
-
     private bool ocupado;
-
+    private bool sincronizando;
     private string? mensaje;
-
     private string claseMensaje = "mensaje-exito";
 
     private int _puntosAConvertir;
-
     private List<string> historialConversiones = new();
 
     private const int TasaDeCambio = 10;
-
     private const double LimiteGlobalPPCoins = 500000;
 
     private int saldoPoints;
-
     private double saldoPPCoins;
 
-    private bool mostrarModalConfig = false;
+    private string horaActual = DateTime.Now.ToString("HH:mm");
+    private System.Threading.Timer? relojTimer;
 
     public int PuntosAConvertir
     {
@@ -176,7 +277,7 @@
         PuntosAConvertir <= saldoPoints &&
         PuntosAConvertir % TasaDeCambio == 0;
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
         if (JugadorState.__jugador == null)
         {
@@ -185,8 +286,43 @@
         }
 
         idJugador = JugadorState.__jugador.Id;
-
         ActualizarSaldo();
+
+        relojTimer = new System.Threading.Timer(_ =>
+        {
+            var nuevaHora = DateTime.Now.ToString("HH:mm");
+            if (nuevaHora != horaActual)
+            {
+                horaActual = nuevaHora;
+                InvokeAsync(StateHasChanged);
+            }
+        }, null, TimeSpan.FromSeconds(15), TimeSpan.FromSeconds(15));
+
+        ocupado = true;
+        sincronizando = true;
+        try
+        {
+            var (exito, mensajeGuardado) =
+                await JugadorService.GuardarPartida(JugadorState.__jugador);
+
+            if (!exito)
+            {
+                mensaje = mensajeGuardado;
+                claseMensaje = "mensaje-error";
+            }
+
+            await RefrescarSaldosDesdeServidorAsync();
+        }
+        catch (Exception ex)
+        {
+            mensaje = $"Error al sincronizar la partida: {ex.Message}";
+            claseMensaje = "mensaje-error";
+        }
+        finally
+        {
+            sincronizando = false;
+            ocupado = false;
+        }
     }
 
     private void ActualizarSaldo()
@@ -198,34 +334,75 @@
         saldoPPCoins = JugadorState.__jugador.ppCoins;
     }
 
-    private void MostrarPrincipal()
+    private async Task RefrescarSaldosDesdeServidorAsync()
     {
-        if (ocupado)
+        if (JugadorState.__jugador == null || idJugador <= 0)
             return;
 
-        mostrarIntercambio = false;
+        var jugadorActualizado = await JugadorService.ObtenerPorId(idJugador);
+        if (jugadorActualizado != null)
+        {
+            JugadorState.__jugador.points = jugadorActualizado.points;
+            JugadorState.__jugador.ppCoins = jugadorActualizado.ppCoins;
+            ActualizarSaldo();
+            JugadorState.NotificarCambios();
+        }
+    }
+
+    private void AlternarMenuInicio()
+    {
+        mostrarMenuInicio = !mostrarMenuInicio;
+    }
+
+    private void CerrarMenuInicio()
+    {
+        mostrarMenuInicio = false;
+    }
+
+    private void AbrirConversor()
+    {
+        mostrarMenuInicio = false;
+        mostrarIntercambios = false;
+        mostrarConversor = true;
         PuntosAConvertir = 0;
         mensaje = null;
     }
 
-    private void MostrarIntercambio()
+    private void CerrarConversor()
     {
         if (ocupado)
             return;
 
-        mostrarIntercambio = true;
-        PuntosAConvertir = 0;
+        mostrarConversor = false;
         mensaje = null;
     }
 
-    private void IrAIntercambios()
+    private void AbrirIntercambios()
     {
-        navigationManager.NavigateTo("/intercambios");
+        mostrarMenuInicio = false;
+        mostrarConversor = false;
+        mostrarIntercambios = true;
     }
 
-    private void AbrirConfiguracion()
+    private async Task CerrarIntercambios()
     {
-        mostrarModalConfig = true;
+        mostrarIntercambios = false;
+        await RefrescarSaldosDesdeServidorAsync();
+    }
+
+    private async Task ApagarComputadora()
+    {
+        mostrarMenuInicio = false;
+        mostrarConversor = false;
+        mostrarIntercambios = false;
+
+        if (OnCerrar.HasDelegate)
+        {
+            await OnCerrar.InvokeAsync();
+            return;
+        }
+
+        navigationManager.NavigateTo("/");
     }
 
     private async Task ConfirmarConversionAsync()
@@ -272,8 +449,6 @@
 
         try
         {
-            // Única ruta de conversión:
-            // POST api/Conversor/convertir
             var respuesta = await ComercioServicio.ConvertirPoints(
                 idJugador,
                 puntosSolicitados);
@@ -285,8 +460,6 @@
                 return;
             }
 
-            // La conversión ya fue aceptada por el servidor.
-            // Consultamos nuevamente los saldos reales.
             var jugadorActualizado =
                 await JugadorService.ObtenerPorId(idJugador);
 
@@ -294,12 +467,10 @@
             {
                 mensaje =
                     "La conversión fue realizada, pero no se pudieron actualizar los saldos. No vuelvas a convertir hasta consultar tu saldo.";
-
                 claseMensaje = "mensaje-error";
                 return;
             }
 
-            // Actualizamos los saldos locales con los valores del servidor.
             jugador.points = jugadorActualizado.points;
             jugador.ppCoins = jugadorActualizado.ppCoins;
 
@@ -319,17 +490,20 @@
         }
         catch (Exception ex)
         {
-            Console.WriteLine(
-                $"Error al convertir Points: {ex}");
+            Console.WriteLine($"Error al convertir Points: {ex}");
 
             mensaje =
                 "No se pudo confirmar el resultado. Consultá tus saldos antes de intentar otra conversión.";
-
             claseMensaje = "mensaje-error";
         }
         finally
         {
             ocupado = false;
         }
+    }
+
+    public void Dispose()
+    {
+        relojTimer?.Dispose();
     }
 }

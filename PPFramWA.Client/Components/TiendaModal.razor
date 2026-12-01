@@ -213,8 +213,14 @@
             ? jugadorState.__jugador.Id
             : 0;
 
-        // Obtiene los recursos disponibles en la tienda.
-        recursos = await RecursoService.ObtenerRecursosTienda();
+        // Obtiene los recursos disponibles en la tienda ordenados por progresión.
+        recursos = (await RecursoService.ObtenerRecursosTienda())
+            .OrderBy(r => r.tipo)
+            .ThenBy(r => r.valor)
+            .ThenBy(r => r.eficiencia)
+            .ThenBy(r => r.idRareza)
+            .ThenBy(r => r.nombre)
+            .ToList();
 
         // Obtiene y actualiza el saldo del jugador.
         await ActualizarSaldo();
@@ -370,7 +376,10 @@
             return true;
 
         var n = nombre?.Trim().ToLowerInvariant() ?? string.Empty;
-        return n is "pala" or "pala de oro" or "pico";
+        return n is "pala" or "pala de oro" or "pala de diamante"
+            or "pico" or "pico de oro" or "pico de diamante"
+            or "azada de oro"
+            or "guadaña de hierro" or "guadaña de diamante" or "guadaña de fuego";
     }
 
     private static string RutaImagenHerramienta(string? nombre)

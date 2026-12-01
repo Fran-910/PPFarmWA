@@ -131,7 +131,7 @@ namespace PPFarmWA.Repositorio.Repositorios
             await _context.SaveChangesAsync();
 
             var items = await _context.Items
-                .Where(i => i.JugadorId == jugador.Id)
+                .Where(i => i.JugadorId == jugador.Id && i.VentaId == null && i.cantidad > 0)
                 .ToListAsync();
 
             return new SesionDTO
@@ -166,7 +166,7 @@ namespace PPFarmWA.Repositorio.Repositorios
                 return null;
 
             var items = await _context.Items
-                .Where(i => i.JugadorId == idJugador)
+                .Where(i => i.JugadorId == idJugador && i.VentaId == null && i.cantidad > 0)
                 .ToListAsync();
 
             List<ItemDTO> item = new List<ItemDTO>();
@@ -212,7 +212,7 @@ namespace PPFarmWA.Repositorio.Repositorios
                 return null;
 
             var items = await _context.Items
-                .Where(i => i.JugadorId == jugador.Id)
+                .Where(i => i.JugadorId == jugador.Id && i.VentaId == null && i.cantidad > 0)
                 .ToListAsync();
 
             List<ItemDTO> item = new List<ItemDTO>();
@@ -255,7 +255,7 @@ namespace PPFarmWA.Repositorio.Repositorios
                 return null;
 
             var items = await _context.Items
-                .Where(i => i.JugadorId == jugador.Id)
+                .Where(i => i.JugadorId == jugador.Id && i.VentaId == null && i.cantidad > 0)
                 .ToListAsync();
 
             List<ItemDTO> item = new List<ItemDTO>();
@@ -315,6 +315,7 @@ namespace PPFarmWA.Repositorio.Repositorios
             foreach (var bdItem in bdTable)
             {
                 if (bdItem.RecursoId != 1 &&
+                    bdItem.VentaId == null &&
                     !newTable.Any(x => x.Id == bdItem.Id))
                 {
                     _context.Items.Remove(bdItem);

@@ -34,6 +34,7 @@
     width: 100%;
     max-width: 920px;
     max-height: 92vh;
+    max-height: 92dvh;
     background: #382419;
     border: 4px solid #140b07;
     box-shadow: inset 4px 4px 0px #5c3c28, inset -4px -4px 0px #22140c, 0 8px 0px rgba(0, 0, 0, 0.8), 0 0 0 2px #000000;
@@ -169,15 +170,18 @@
 .modal-contenido {
     display: flex;
     flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
     gap: 12px;
     padding: 16px;
     overflow-y: auto;
-    max-height: 68vh;
+    -webkit-overflow-scrolling: touch;
     background: #2c1b12;
     box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.6);
 }
 
 .estado-modal {
+    grid-column: 1 / -1;
     padding: 32px;
     text-align: center;
     font-family: 'Silkscreen', monospace;
@@ -463,30 +467,6 @@
     box-shadow: inset 1px 1px 0px #fff;
 }
 
-/* =========================================================
-   RESPONSIVE
-   ========================================================= */
-
-@media (max-width: 700px) {
-    .modal-fondo {
-        padding: 0;
-    }
-
-    .modal-juego {
-        max-height: 100vh;
-    }
-
-    .tarjeta-recurso {
-        align-items: flex-start;
-    }
-
-    .acciones-tienda {
-        width: 100%;
-        justify-content: flex-end;
-    }
-}
-
-
 /* =========================================
    INVENTARIO EN CUADRICULA
    ========================================= */
@@ -494,10 +474,13 @@
 .inventario-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    align-content: start;
+    flex: 1 1 auto;
+    min-height: 0;
     gap: 14px;
     padding: 18px;
     overflow-y: auto;
-    max-height: 68vh;
+    -webkit-overflow-scrolling: touch;
     background: #2c1b12;
 }
 
@@ -765,25 +748,249 @@
 }
 
 /* =========================================
-   RESPONSIVE
+   RESPONSIVE MOVIL
    ========================================= */
 
-@media (max-width: 480px) {
+@media (max-width: 700px) {
+    .modal-fondo {
+        padding: 0;
+    }
+
+    .modal-juego {
+        height: 100vh;
+        height: 100dvh;
+        max-height: 100vh;
+        max-height: 100dvh;
+        border-width: 3px;
+    }
+
+    .modal-superior,
+    .modal-confirmacion {
+        padding: 10px;
+    }
+
+    .modal-detalles,
+    .modal-confirmar-venta {
+        height: auto;
+        max-height: 92vh;
+        max-height: 92dvh;
+    }
+
+    .modal-cabecera {
+        padding: max(12px, env(safe-area-inset-top, 0px)) 14px 12px;
+        gap: 10px;
+    }
+
+    .modal-cabecera h1 {
+        font-size: clamp(12px, 3.8vw, 16px);
+    }
+
+    .modal-cabecera p {
+        margin-top: 4px;
+        font-size: 11px;
+    }
+
+    .boton-cerrar {
+        width: 40px;
+        height: 40px;
+        font-size: 16px;
+    }
+
+    .saldo {
+        padding: 8px 14px;
+        font-size: 12px;
+    }
+
+    .mensaje-exito,
+    .mensaje-error {
+        padding: 8px 14px;
+        font-size: 11px;
+    }
+
+    .modal-contenido {
+        padding: 12px 12px max(16px, env(safe-area-inset-bottom, 0px));
+        gap: 10px;
+    }
+
+    .tarjeta-recurso {
+        align-items: flex-start;
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .icono-recurso {
+        width: 52px;
+        height: 52px;
+        font-size: 26px;
+    }
+
+    .detalle-recurso {
+        flex: 1 1 160px;
+    }
+
+    .detalle-recurso h2 {
+        font-size: 12px;
+        line-height: 1.4;
+    }
+
+    .detalle-recurso p {
+        font-size: 11px;
+        margin-bottom: 6px;
+    }
+
+    .detalle-recurso .estadisticas {
+        display: block;
+        padding: 5px 8px;
+        font-size: 10px;
+    }
+
+    .detalle-recurso strong {
+        font-size: 11px;
+    }
+
+    .acciones-tienda {
+        width: 100%;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 10px;
+        padding-top: 10px;
+        border-top: 2px solid #2b180d;
+    }
+
+    .acciones-tienda label {
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+    }
+
+    .acciones-tienda input[type="number"] {
+        width: 64px;
+        min-height: 42px;
+        padding: 6px 4px;
+        font-family: 'Silkscreen', monospace;
+        font-size: 16px;
+    }
+
+    .acciones-tienda .boton-primario {
+        flex: 1;
+        min-height: 42px;
+        padding: 10px 12px;
+        font-size: 10px;
+    }
+
     .inventario-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        max-height: 68vh;
+        gap: 10px;
+        padding: 12px 12px max(16px, env(safe-area-inset-bottom, 0px));
+    }
+
+    .item-tarjeta {
+        min-height: 156px;
+        padding: 12px 8px;
+        gap: 8px;
+    }
+
+    .item-icono {
+        width: 56px;
+        height: 56px;
+        font-size: 30px;
+    }
+
+    .item-nombre {
+        font-size: 9.5px;
+        line-height: 1.45;
+    }
+
+    .item-tipo,
+    .item-cantidad,
+    .item-valor {
+        font-size: 11px;
     }
 
     .detalle-contenido,
     .confirmacion-contenido {
-        padding: 12px;
+        padding: 16px 14px max(16px, env(safe-area-inset-bottom, 0px));
+    }
+
+    .detalle-icono {
+        width: 72px;
+        height: 72px;
+        margin-bottom: 10px;
+        font-size: 36px;
+    }
+
+    .detalle-nombre {
+        font-size: 13px;
+        line-height: 1.5;
+        margin: 6px 0;
+    }
+
+    .detalle-rareza {
+        margin-bottom: 10px;
+        padding: 4px 10px;
+        font-size: 11px;
+    }
+
+    .detalle-descripcion {
+        margin: 6px 0 14px;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .detalle-estadisticas {
+        gap: 8px;
+    }
+
+    .detalle-estadisticas > div {
+        padding: 9px 10px;
+        gap: 5px;
+    }
+
+    .detalle-estadisticas span,
+    .detalle-estadisticas strong {
+        font-size: 10px;
     }
 
     .detalle-acciones {
         flex-direction: column;
+        gap: 8px;
+        margin-top: 16px;
     }
 
-        .detalle-acciones button {
-            width: 100%;
-        }
+    .detalle-acciones button {
+        width: 100%;
+        min-height: 44px;
+        font-size: 10px;
+    }
+
+    .campo-cantidad {
+        margin: 12px 0;
+    }
+
+    .campo-cantidad input {
+        padding: 10px 12px;
+        font-family: 'Silkscreen', monospace;
+        font-size: 16px;
+    }
+
+    .resumen-venta {
+        padding: 12px;
+        gap: 8px;
+    }
+}
+
+@media (max-width: 360px) {
+    .detalle-estadisticas {
+        grid-template-columns: 1fr;
+    }
+
+    .acciones-tienda {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .acciones-tienda label {
+        justify-content: space-between;
+    }
 }

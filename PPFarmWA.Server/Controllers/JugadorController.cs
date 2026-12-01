@@ -91,6 +91,7 @@ namespace PPFarmWA.Server.Controllers
 
             jugador.level = dto.level;
             jugador.experiencia = dto.experiencia;
+            jugador.points = Math.Max(0, dto.points);
             jugador.idUltimaHerramienta = dto.idUltimaHerramienta;
 
             await _repositorio.UpdateAsync(jugador);

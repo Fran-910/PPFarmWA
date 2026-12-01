@@ -8,8 +8,6 @@
 
 <PageTitle>Home</PageTitle>
 
-
-
 @if (!mostrarInternet)
 {
     <div style="cursor: @cursorActual;"
@@ -19,12 +17,50 @@
          @onmouseleave="RestablecerAMain"
          class="home-content terrain-bg">
         
-        <button class="bton-menu" @onclick="BotonSandwich">☰</button>
+        <button type="button" class="bton-menu" @onclick="BotonSandwich" aria-label="Alternar menú lateral">☰</button>
 
-        @if (mostrarMenuLateral)
+        <header class="mobile-hud-bar">
+            <button type="button"
+                    class="bton-menu-movil"
+                    @onclick="AlternarMenuMovil"
+                    aria-label="Abrir menú"
+                    aria-expanded="@mostrarMenuMovil">
+                ☰
+            </button>
+
+            <div class="mobile-hud-info">
+                <div class="mobile-hud-player">
+                    <span class="mobile-hud-name">@(jugadorState?.__jugador?.userName ?? "Jugador")</span>
+                    <span class="mobile-hud-lvl">NV @(jugadorState?.__jugador?.level ?? 0)</span>
+                </div>
+                <div class="mobile-hud-xp">
+                    XP @(jugadorState?.__jugador?.experiencia ?? 0)/@(jugadorState?.__jugador?.experienciaParaSubir ?? 10)
+                </div>
+            </div>
+
+            <div class="mobile-hud-coins">
+                <span class="mobile-coin-pill">
+                    <span class="coin coin-pp coin-sm">PP</span>
+                    <span>@(jugadorState?.__jugador?.points ?? 0)</span>
+                </span>
+                <span class="mobile-coin-pill">
+                    <span class="coin coin-pc coin-sm">PC</span>
+                    <span>@(jugadorState?.__jugador?.ppCoins ?? 0)</span>
+                </span>
+            </div>
+        </header>
+
+        @if (mostrarMenuMovil)
         {
+            <div class="menu-backdrop" @onclick="CerrarMenuMovil"></div>
+        }
 
-            <div class="barra-lateral">
+        <div class="barra-lateral @(mostrarMenuLateral ? "abierto-desktop" : "cerrado-desktop") @(mostrarMenuMovil ? "abierto-movil" : "")">
+
+            <div class="drawer-mobile-header">
+                <span>MENÚ</span>
+                <button type="button" class="drawer-close-btn" @onclick="CerrarMenuMovil" aria-label="Cerrar menú">×</button>
+            </div>
 
             <nav>
                     
@@ -73,11 +109,6 @@
                     </li>
 
                     <li class="jugador-accion">
-                        <CustomButton OnClick="IrAIntercambios"
-                                      Label="Intercambios" />
-                    </li>
-
-                    <li class="jugador-accion">
                         <CustomButton OnClick="IrAConfiguracion"
                                       Label="Configuración" />
                     </li>
@@ -97,7 +128,6 @@
                 </ul>
             </nav>
         </div>
-        }
 
         @if (!string.IsNullOrEmpty(mensajeGuardado))
         {
@@ -136,6 +166,25 @@
             </div>
         }
 
+        <nav class="mobile-bottom-bar" aria-label="Acciones rápidas">
+            <button type="button" class="mobile-dock-btn" @onclick="IrATienda">
+                <span class="mobile-dock-icon">🌱</span>
+                <span>Tienda</span>
+            </button>
+            <button type="button" class="mobile-dock-btn" @onclick="IrAMochila">
+                <span class="mobile-dock-icon">🎒</span>
+                <span>Mochila</span>
+            </button>
+            <button type="button" class="mobile-dock-btn" @onclick="IrAComputadora">
+                <span class="mobile-dock-icon">💻</span>
+                <span>PC</span>
+            </button>
+            <button type="button" class="mobile-dock-btn mobile-dock-save" disabled="@guardando" @onclick="GuardarPartidaAsync">
+                <span class="mobile-dock-icon">💾</span>
+                <span>@(guardando ? "..." : "Guardar")</span>
+            </button>
+        </nav>
+
         @if (mostrarTienda)
         {
             <TiendaModal OnClose="CerrarModales" />
@@ -151,12 +200,13 @@
 
 @if (mostrarInternet)
 {
-    <Internet />
+    <Internet OnCerrar="CerrarComputadora" />
 }
 
 @code
 {
     private bool mostrarMenuLateral = true;
+    private bool mostrarMenuMovil;
     private bool mostrarTienda;
     private bool mostrarInventario;
     private bool mostrarInternet;
@@ -277,12 +327,14 @@
 
     public void IrATienda()
     {
+        mostrarMenuMovil = false;
         mostrarInventario = false;
         mostrarTienda = true;
     }
 
     public void IrAMochila()
     {
+        mostrarMenuMovil = false;
         mostrarTienda = false;
         mostrarInventario = true;
     }
@@ -295,27 +347,31 @@
 
     public void IrAComputadora()
     {
+        mostrarMenuMovil = false;
         mostrarInternet = true;
     }
 
-    public void IrAIntercambios()
+    private void CerrarComputadora()
     {
-        navigationManager.NavigateTo("/intercambios");
+        mostrarInternet = false;
     }
 
     public void IrAConfiguracion()
     {
+        mostrarMenuMovil = false;
         navigationManager.NavigateTo("/");
     }
 
     public void CerrarSesion()
     {
+        mostrarMenuMovil = false;
         navigationManager.NavigateTo("/login");
     }
 
 
     public async Task GuardarPartidaAsync()
     {
+        mostrarMenuMovil = false;
         if (guardando) return;
 
         var jugador = jugadorState.__jugador;
@@ -404,8 +460,18 @@
         }
     }
 
-   private void BotonSandwich()
+    private void BotonSandwich()
     {
-        mostrarMenuLateral = !mostrarMenuLateral; 
+        mostrarMenuLateral = !mostrarMenuLateral;
+    }
+
+    private void AlternarMenuMovil()
+    {
+        mostrarMenuMovil = !mostrarMenuMovil;
+    }
+
+    private void CerrarMenuMovil()
+    {
+        mostrarMenuMovil = false;
     }
 }

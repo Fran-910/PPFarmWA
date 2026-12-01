@@ -18,6 +18,11 @@ namespace PPFarmWA.Repositorio.Repositorios
         {
             return await _dbSet
                 .Where(r => r.deTienda)
+                .OrderBy(r => r.tipo)
+                .ThenBy(r => r.valor)
+                .ThenBy(r => r.eficiencia)
+                .ThenBy(r => r.idRareza)
+                .ThenBy(r => r.nombre)
                 .ToListAsync();
         }
     }

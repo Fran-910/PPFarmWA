@@ -20,6 +20,9 @@ namespace PPFarmWA.Shared.DTO
 
         public string? nombreRecurso { get; set; }
         public string? nombreJugadorVendedor { get; set; }
+        public int eficiencia { get; set; }
+        public int durabilidadItem { get; set; }
+        public int durabilidadMaxima { get; set; }
 
     }
 }

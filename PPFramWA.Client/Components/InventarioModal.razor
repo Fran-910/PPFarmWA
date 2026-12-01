@@ -491,7 +491,10 @@
             return true;
 
         var n = nombre?.Trim().ToLowerInvariant() ?? string.Empty;
-        return n is "pala" or "pala de oro" or "pico";
+        return n is "pala" or "pala de oro" or "pala de diamante"
+            or "pico" or "pico de oro" or "pico de diamante"
+            or "azada de oro"
+            or "guadaña de hierro" or "guadaña de diamante" or "guadaña de fuego";
     }
 
     private static string RutaImagenHerramienta(string? nombre)

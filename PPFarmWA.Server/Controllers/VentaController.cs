@@ -78,32 +78,21 @@ namespace PPFarmWA.Server.Controllers
                 if (comprador.ppCoins < venta.precioVenta)
                     return BadRequest("No tenés suficientes PP Coins.");
 
-                // 8. Buscar si el comprador ya tiene ese recurso
-                var itemComprador = await _context.Items
-                    .FirstOrDefaultAsync(i =>
-                        i.JugadorId == comprador.Id &&
-                        i.RecursoId == itemVendedor.RecursoId);
+                // 8. Transferir el item individual preservando su durabilidad
+                var recursoVendido = await _context.Recursos.FindAsync(itemVendedor.RecursoId);
+                int durabilidadTransferida = itemVendedor.durabilidad > 0
+                    ? itemVendedor.durabilidad
+                    : (recursoVendido?.durabilidad ?? 0);
 
-                // 9. Transferir el recurso
-                itemVendedor.cantidad -= venta.cantidadVenta;
-
-                if (itemComprador == null)
+                var nuevoItemComprador = new Item
                 {
+                    cantidad = venta.cantidadVenta,
+                    durabilidad = durabilidadTransferida,
+                    JugadorId = comprador.Id,
+                    RecursoId = itemVendedor.RecursoId
+                };
 
-                    itemComprador = new Item
-                    {
-                        cantidad = venta.cantidadVenta,
-                        JugadorId = comprador.Id,
-                        RecursoId = itemVendedor.RecursoId
-                    };
-
-                    _context.Items.Add(itemComprador);
-                }
-                else
-                {
-                    itemComprador.cantidad += venta.cantidadVenta;
-                }
-
+                _context.Items.Add(nuevoItemComprador);
                 _context.Items.Remove(itemVendedor);
 
                 // 10. Transferir PP Coins
@@ -188,7 +177,10 @@ namespace PPFarmWA.Server.Controllers
                     precioVenta = v.precioVenta,
                     idRecurso = item.RecursoId,
                     nombreRecurso = recurso?.nombre,
-                    nombreJugadorVendedor = vendedor?.userName
+                    nombreJugadorVendedor = vendedor?.userName,
+                    eficiencia = recurso?.eficiencia ?? 0,
+                    durabilidadItem = item.durabilidad,
+                    durabilidadMaxima = recurso?.durabilidad ?? 0
                 });
             }
 
@@ -285,6 +277,16 @@ namespace PPFarmWA.Server.Controllers
             if (item.VentaId != null)
                 return BadRequest("Este item ya está publicado.");
 
+            var recurso = await _context.Recursos.FindAsync(item.RecursoId);
+            if (item.RecursoId == 1 || (recurso != null && recurso.durabilidad < 0))
+                return BadRequest("No podés publicar tu herramienta inicial.");
+
+            int durabilidadPublicada = dto.durabilidadItem > 0
+                ? (recurso != null && recurso.durabilidad > 0
+                    ? Math.Min(dto.durabilidadItem, recurso.durabilidad)
+                    : dto.durabilidadItem)
+                : (item.durabilidad > 0 ? item.durabilidad : (recurso?.durabilidad ?? 0));
+
             var venta = new Venta
             {
                 idJugadorVendedor = dto.idJugadorVendedor,
@@ -297,13 +299,29 @@ namespace PPFarmWA.Server.Controllers
 
             // Descontamos la cantidad publicada del inventario
             item.cantidad -= dto.cantidadVenta;
+            item.durabilidad = durabilidadPublicada;
 
-            await _itemRepositorio.UpdateAsync(item);
+            if (item.cantidad <= 0)
+            {
+                var vendedor = await _context.Jugadores.FindAsync(item.JugadorId);
+                if (vendedor != null && vendedor.idUltimaHerramienta == item.Id)
+                {
+                    vendedor.idUltimaHerramienta = 0;
+                }
+
+                _context.Items.Remove(item);
+                await _context.SaveChangesAsync();
+            }
+            else
+            {
+                await _itemRepositorio.UpdateAsync(item);
+            }
 
             // Creamos el item reservado para la publicación
             var itemPublicado = new Item
             {
                 cantidad = dto.cantidadVenta,
+                durabilidad = durabilidadPublicada,
                 JugadorId = item.JugadorId,
                 RecursoId = item.RecursoId,
                 VentaId = creado.Id
@@ -312,6 +330,9 @@ namespace PPFarmWA.Server.Controllers
             await _itemRepositorio.AddAsync(itemPublicado);
 
             dto.Id = creado.Id;
+            dto.durabilidadItem = durabilidadPublicada;
+            dto.durabilidadMaxima = recurso?.durabilidad ?? 0;
+            dto.eficiencia = recurso?.eficiencia ?? 0;
 
             return CreatedAtAction(
                 nameof(GetById),

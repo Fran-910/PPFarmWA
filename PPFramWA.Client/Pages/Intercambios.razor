@@ -1,345 +1,436 @@
 ﻿@page "/intercambios"
+@using PPFarmWA.Shared.Enum
 @inject VentaServicio VentaServicio
 @inject ItemServicio ItemServicio
+@inject JugadorServicio JugadorServicio
 @inject JugadorState JugadorState
 @inject NavigationManager NavigationManager
 
 <PageTitle>Mercado de Intercambios - PPFarmWA</PageTitle>
 
-<div class="intercambios-game">
-    <header class="top-bar">
-        <button class="btn-pixel-wood btn-volver" @onclick="VolverAlHome">
-            <svg class="icon-arrow" viewBox="0 0 24 24">
-                <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"></path>
-            </svg>
-            <span>Volver</span>
-        </button>
+<div class="intercambios-page @(EsModal ? "is-modal" : "terrain-bg")">
+    <section class="market-window" aria-label="Mercado de intercambios">
+        <header class="modal-cabecera market-header">
+            <div class="market-header-title">
+                <h1>MERCADO DE INTERCAMBIOS</h1>
+                <p>Compra y vende recursos con otros jugadores de PPFarmWA.</p>
+            </div>
 
-        <div class="active-offers-panel">
-            <div class="active-offers-item">
-                <div class="stat-icon">📦</div>
-                <div class="stat-info">
-                    <span class="stat-label">Ofertas activas</span>
-                    <span class="stat-value">@ventasDisponibles.Count</span>
-                </div>
+            @if (!EsModal)
+            {
+                <button type="button" class="boton-secundario btn-volver" @onclick="VolverAlHome">
+                    ← Volver
+                </button>
+            }
+        </header>
+
+        <div class="saldo market-saldo">
+            <div class="saldo-item">
+                <span class="coin-badge">PC</span>
+                <span>PP Coins:</span>
+                <strong>@saldo.ToString("0.##")</strong>
+            </div>
+
+            <div class="saldo-stats">
+                <span class="saldo-chip">
+                    En mochila: <strong class="chip-gold">@inventarioDisponible.Count</strong>
+                </span>
             </div>
         </div>
-    </header>
 
-    <div class="market-title-sign">
-        <div class="corner-leaf tl"></div>
-        <div class="corner-leaf br"></div>
+        @if (!string.IsNullOrWhiteSpace(mensajePublicacion))
+        {
+            <p class="@claseMensaje">@mensajePublicacion</p>
+        }
 
-        <div class="stall-icon">
-            <div class="stall-awning">
-                <span></span><span></span><span></span><span></span><span></span>
-            </div>
-            <div class="stall-crate">🧺</div>
+        <div class="market-mobile-tabs" role="tablist" aria-label="Secciones del mercado">
+            <button type="button"
+                    role="tab"
+                    aria-selected="@(tabMovil == "ofertas")"
+                    class="market-mobile-tab @(tabMovil == "ofertas" ? "active" : "")"
+                    @onclick='() => tabMovil = "ofertas"'>
+                OFERTAS (@ventasDisponibles.Count)
+            </button>
+            <button type="button"
+                    role="tab"
+                    aria-selected="@(tabMovil == "publicar")"
+                    class="market-mobile-tab @(tabMovil == "publicar" ? "active" : "")"
+                    @onclick='() => tabMovil = "publicar"'>
+                PUBLICAR (@inventarioDisponible.Count)
+            </button>
         </div>
 
-        <div class="market-title-text">
-            <h1>MERCADO DE INTERCAMBIOS</h1>
-            <p>Compra y vende recursos con otros jugadores de PPFarmWA</p>
-        </div>
-    </div>
-
-    <main class="market-layout">
-        <section class="publish-panel">
-            <div class="corner-leaf tl"></div>
-            <div class="corner-leaf br"></div>
-
-            <div class="panel-header">
-                <div class="panel-header-icon">🏪</div>
-                <div>
+        <main class="market-body">
+            <section class="market-section publish-section @(tabMovil == "publicar" ? "mobile-active" : "")">
+                <div class="section-header">
                     <h2>PUBLICAR INTERCAMBIO</h2>
-                    <p>Selecciona un recurso de tu inventario y establece la cantidad y el precio.</p>
+                    <p>Seleccioná un recurso de tu mochila y el precio.</p>
                 </div>
-            </div>
 
-            <div class="inner-parchment">
-                <div class="form-row">
-                    <div class="form-group full">
-                        <div class="label-row">
-                            <label>Recurso</label>
-                            <div class="inventory-badge">
-                                <span>🎒</span>
-                                <span>Inventario:</span>
-                                <span class="inventory-count">@inventarioAgrupado.Sum(x => x.cantidadTotal)</span>
-                            </div>
-                        </div>
-
+                <div class="section-content">
+                    <div class="form-group">
+                        <label for="recursoSelect">Recurso</label>
                         <div class="select-wrapper">
-                            <span class="select-icon">@IconoRecurso(itemSeleccionadoId == 0 ? "" : (inventarioAgrupado.FirstOrDefault(x => x.IdRepresentativo == itemSeleccionadoId)?.nombre ?? ""))</span>
-
-                            <select class="pixel-select" @bind="itemSeleccionadoId">
-                                <option value="0">Seleccionar recurso</option>
-                                @foreach (var item in inventarioAgrupado.Where(x => x.cantidadTotal > 0))
+                            <select id="recursoSelect" class="pixel-select" @bind="itemSeleccionadoId">
+                                <option value="0">Seleccionar recurso...</option>
+                                @foreach (var item in inventarioDisponible.Where(x => !EsPalaDefault(x)))
                                 {
-                                    <option value="@item.IdRepresentativo">
-                                        @IconoRecurso(item.nombre) @item.nombre - Cantidad: @item.cantidadTotal
+                                    <option value="@item.Id">
+                                        @item.nombre
                                     </option>
                                 }
                             </select>
-
-                            <span class="select-chevron">▼</span>
+                            <span class="select-chevron" aria-hidden="true">▼</span>
                         </div>
                     </div>
-                </div>
 
-                <div class="inventory-integrated">
-                    <div class="inventory-integrated-header">
-                        <span class="inventory-integrated-title">MI INVENTARIO DISPONIBLE</span>
-                    </div>
+                    <div class="inventory-block">
+                        <div class="inventory-block-header">
+                            <span>MI INVENTARIO DISPONIBLE</span>
+                            <span class="inventory-block-count">@inventarioDisponible.Count @(inventarioDisponible.Count == 1 ? "ítem" : "ítems")</span>
+                        </div>
 
-                    <div class="inventory-list inventory-list-integrated">
-                        @if (inventarioAgrupado.Count == 0)
-                        {
-                            <div class="inventory-empty">No tienes recursos en inventario.</div>
-                        }
-                        else
-                        {
-                            @foreach (var inv in inventarioAgrupado.Where(x => x.cantidadTotal > 0))
+                        <div class="inventory-list">
+                            @if (inventarioDisponible.Count == 0)
                             {
-                                <button type="button"
-                                        class="inventory-item inventory-item-integrated @(itemSeleccionadoId == inv.IdRepresentativo ? "selected" : "")"
-                                        @onclick="() => SeleccionarRecursoInventario(inv.IdRepresentativo)">
-                                    <div class="inventory-item-icon">@IconoRecurso(inv.nombre)</div>
-                                    <div class="inventory-item-info">
-                                        <div class="inventory-item-name">@inv.nombre</div>
-                                        <div class="inventory-item-qty">x @inv.cantidadTotal</div>
-                                    </div>
-                                </button>
+                                <div class="inventory-empty">No tenés recursos en tu inventario.</div>
                             }
-                        }
-                    </div>
-                </div>
-
-                <div class="form-row two">
-                    <div class="form-group">
-                        <label>Cantidad a vender</label>
-                        <input type="number" class="pixel-input" min="1" @bind="cantidadVenta" />
-                    </div>
-
-                    <div class="form-group">
-                        <label>Precio (PP Coins)</label>
-                        <div class="input-with-icon">
-                            <span class="input-icon">🪙</span>
-                            <input type="number" class="pixel-input has-icon" min="0" @bind="precioVenta" />
+                            else
+                            {
+                                @foreach (var inv in inventarioDisponible)
+                                {
+                                    var bloqueado = EsPalaDefault(inv);
+                                    <button type="button"
+                                            @key="inv.Id"
+                                            disabled="@bloqueado"
+                                            title="@(bloqueado ? "Herramienta inicial: no se puede intercambiar" : inv.nombre)"
+                                            class="inv-slot @ClaseRareza(inv.idRareza) @(bloqueado ? "locked" : "") @(!bloqueado && itemSeleccionadoId == inv.Id ? "selected" : "")"
+                                            @onclick="() => SeleccionarRecursoInventario(inv)">
+                                        <span class="inv-slot-icon">
+                                            @if (EsHerramientaConImagen(inv.nombre, inv.tipo))
+                                            {
+                                                <img src="@RutaImagenHerramienta(inv.nombre)" alt="@inv.nombre" />
+                                            }
+                                            else
+                                            {
+                                                @IconoRecurso(inv.nombre)
+                                            }
+                                            @if (bloqueado)
+                                            {
+                                                <span class="inv-lock-badge" aria-label="Bloqueado">🔒</span>
+                                            }
+                                        </span>
+                                        <span class="inv-slot-info">
+                                            <span class="inv-slot-name">@inv.nombre</span>
+                                            <span class="inv-slot-stat">⚡ @inv.eficiencia</span>
+                                            <span class="inv-slot-stat">🛡️ @(inv.durabilidad < 0 ? "Infinita" : $"{DurabilidadActual(inv)}/{inv.durabilidad}")</span>
+                                            @if (bloqueado)
+                                            {
+                                                <span class="inv-slot-locked-tag">🔒 Bloqueado</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="inv-slot-price">💰 @inv.valor.ToString("0.##") PP Coins</span>
+                                            }
+                                        </span>
+                                    </button>
+                                }
+                            }
                         </div>
                     </div>
-                </div>
 
-                <button class="btn-pixel-green btn-publish" @onclick="PublicarIntercambio">
-                    <span>🛒</span>
-                    <span>PUBLICAR INTERCAMBIO</span>
-                </button>
-
-                @if (!string.IsNullOrWhiteSpace(mensajePublicacion))
-                {
-                    <div class="form-message">@mensajePublicacion</div>
-                }
-            </div>
-        </section>
-
-        <section class="offers-panel">
-            <div class="corner-leaf tl"></div>
-            <div class="corner-leaf br"></div>
-
-            <div class="offers-header">
-                <div class="offers-title">
-                    <div class="offers-title-icon">💎</div>
-                    <div>
-                        <h2>OFERTAS DISPONIBLES</h2>
-                        <p>Intercambios publicados por otros jugadores.</p>
+                    <div class="form-group">
+                        <label for="precioInput">Precio (PP Coins)</label>
+                        <input id="precioInput"
+                               type="number"
+                               class="pixel-input"
+                               min="0"
+                               @bind="precioVenta" />
                     </div>
+
+                    <button type="button" class="boton-primario btn-publish" @onclick="PublicarIntercambio">
+                        Publicar intercambio
+                    </button>
                 </div>
-            </div>
+            </section>
 
-            <div class="offers-grid">
-                @if (cargando)
-                {
-                    <div class="offers-empty">Cargando intercambios...</div>
-                }
-                else if (error)
-                {
-                    <div class="offers-empty">Ocurrió un error al cargar los intercambios.</div>
-                }
-                else if (ventasDisponibles.Count == 0)
-                {
-                    <div class="offers-empty">No hay intercambios disponibles.</div>
-                }
-                else
-                {
-                    @foreach (var venta in ventasDisponibles)
+            <section class="market-section offers-section @(tabMovil == "ofertas" ? "mobile-active" : "")">
+                <div class="section-header">
+                    <h2>OFERTAS DISPONIBLES</h2>
+                    <p>Intercambios publicados por otros jugadores.</p>
+                </div>
+
+                <div class="offers-content">
+                    @if (cargando)
                     {
-                        <article class="offer-card @GetCardClass(venta.nombreRecurso ?? "")">
-                            <div class="offer-card-top">
-                                <div class="offer-icon">@IconoRecurso(venta.nombreRecurso ?? "")</div>
-
-                                <div class="offer-info">
-                                    <div class="offer-name">@(venta.nombreRecurso ?? "Recurso")</div>
-                                    <div class="offer-seller">
-                                        Vendedor:
-                                        <b>@(string.IsNullOrWhiteSpace(venta.nombreJugadorVendedor) ? $"Jugador {venta.idJugadorVendedor}" : venta.nombreJugadorVendedor)</b>
-                                    </div>
-                                    <div class="offer-qty">
-                                        Cantidad: <b>@venta.cantidadVenta</b>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="offer-card-bottom">
-                                <div class="offer-price">
-                                    <span>🪙</span>
-                                    <span>@venta.precioVenta PP</span>
-                                </div>
-
-                                <button class="btn-pixel-green btn-buy" @onclick="() => PrepararCompra(venta)">
-                                    <span>🛒</span>
-                                    <span>COMPRAR</span>
-                                </button>
-                            </div>
-                        </article>
+                        <p class="estado-modal">Cargando intercambios...</p>
                     }
-                }
-            </div>
-        </section>
-    </main>
+                    else if (error)
+                    {
+                        <p class="estado-modal">Ocurrió un error al cargar los intercambios.</p>
+                    }
+                    else if (ventasDisponibles.Count == 0)
+                    {
+                        <p class="estado-modal">No hay intercambios disponibles en este momento.</p>
+                    }
+                    else
+                    {
+                        <div class="offers-grid">
+                            @foreach (var venta in ventasDisponibles)
+                            {
+                                var nombreRecurso = venta.nombreRecurso ?? "Recurso";
+                                var vendedor = string.IsNullOrWhiteSpace(venta.nombreJugadorVendedor)
+                                    ? $"Jugador {venta.idJugadorVendedor}"
+                                    : venta.nombreJugadorVendedor;
+
+                                <article class="offer-card">
+                                    <div class="offer-card-top">
+                                        <div class="icono-recurso offer-icon">
+                                            @if (EsHerramientaConImagen(nombreRecurso))
+                                            {
+                                                <img src="@RutaImagenHerramienta(nombreRecurso)" alt="@nombreRecurso" />
+                                            }
+                                            else
+                                            {
+                                                @IconoRecurso(nombreRecurso)
+                                            }
+                                        </div>
+
+                                        <div class="offer-info">
+                                            <h3 class="offer-name">@nombreRecurso</h3>
+                                            <p class="offer-meta">Vendedor: <strong>@vendedor</strong></p>
+                                            <p class="offer-meta">⚡ Eficiencia: <strong>@venta.eficiencia</strong></p>
+                                            <p class="offer-meta">🛡️ Durabilidad: <strong>@FormatearDurabilidad(venta.durabilidadItem, venta.durabilidadMaxima)</strong></p>
+                                        </div>
+                                    </div>
+
+                                    <div class="offer-card-bottom">
+                                        <div class="offer-price">
+                                            <span class="coin-badge coin-badge-sm">PC</span>
+                                            <span>@venta.precioVenta.ToString("0.##") PP Coins</span>
+                                        </div>
+
+                                        <button type="button"
+                                                class="boton-primario btn-buy"
+                                                disabled="@(saldo < venta.precioVenta)"
+                                                @onclick="() => PrepararCompra(venta)">
+                                            Comprar
+                                        </button>
+                                    </div>
+                                </article>
+                            }
+                        </div>
+                    }
+                </div>
+            </section>
+        </main>
+    </section>
 
     @if (mostrarConfirmacion && ventaSeleccionada != null)
     {
-        <div class="modal-backdrop">
-            <div class="modal-panel">
-                <div class="corner-leaf tl"></div>
-                <div class="corner-leaf br"></div>
+        var nombreSeleccionado = ventaSeleccionada.nombreRecurso ?? "Recurso";
+        var vendedorSeleccionado = string.IsNullOrWhiteSpace(ventaSeleccionada.nombreJugadorVendedor)
+            ? $"Jugador {ventaSeleccionada.idJugadorVendedor}"
+            : ventaSeleccionada.nombreJugadorVendedor;
 
-                <div class="modal-header">
-                    <div class="modal-header-icon">✅</div>
-                    <h3>CONFIRMAR COMPRA</h3>
-                </div>
-
-                <div class="modal-body">
-                    <div class="modal-row">
-                        <span class="modal-label">Recurso</span>
-                        <span class="modal-value">
-                            @IconoRecurso(ventaSeleccionada.nombreRecurso ?? "")
-                            @(ventaSeleccionada.nombreRecurso ?? "")
-                        </span>
+        <div class="modal-fondo modal-confirmacion" @onclick="CancelarCompra">
+            <section class="modal-juego modal-confirmar-venta"
+                     role="alertdialog"
+                     aria-modal="true"
+                     aria-label="Confirmar compra"
+                     @onclick:stopPropagation="true">
+                <header class="modal-cabecera">
+                    <div>
+                        <h1>CONFIRMAR COMPRA</h1>
+                        <p>Revisá los detalles del intercambio antes de comprar.</p>
                     </div>
 
-                    <div class="modal-row">
-                        <span class="modal-label">Cantidad</span>
-                        <span class="modal-value">@ventaSeleccionada.cantidadVenta</span>
-                    </div>
-
-                    <div class="modal-row">
-                        <span class="modal-label">Precio</span>
-                        <span class="modal-value">🪙 @ventaSeleccionada.precioVenta PP</span>
-                    </div>
-
-                    <div class="modal-row">
-                        <span class="modal-label">Vendedor</span>
-                        <span class="modal-value">
-                            @(string.IsNullOrWhiteSpace(ventaSeleccionada.nombreJugadorVendedor)
-                                ? $"Jugador {ventaSeleccionada.idJugadorVendedor}"
-                                : ventaSeleccionada.nombreJugadorVendedor)
-                        </span>
-                    </div>
-                </div>
-
-                <div class="modal-actions">
-                    <button class="btn-pixel-wood btn-modal" @onclick="CancelarCompra">
-                        Cancelar
+                    <button type="button"
+                            class="boton-cerrar"
+                            aria-label="Cerrar confirmación"
+                            @onclick="CancelarCompra">
+                        ×
                     </button>
+                </header>
 
-                    <button class="btn-pixel-green btn-modal" @onclick="ConfirmarCompra">
-                        <span>🛒</span>
-                        <span>Comprar</span>
-                    </button>
+                <div class="confirmacion-contenido">
+                    <div class="resumen-venta">
+                        <div>
+                            <span>Recurso</span>
+                            <strong>@nombreSeleccionado</strong>
+                        </div>
+
+                        <div>
+                            <span>⚡ Eficiencia</span>
+                            <strong>@ventaSeleccionada.eficiencia</strong>
+                        </div>
+
+                        <div>
+                            <span>🛡️ Durabilidad</span>
+                            <strong>@FormatearDurabilidad(ventaSeleccionada.durabilidadItem, ventaSeleccionada.durabilidadMaxima)</strong>
+                        </div>
+
+                        <div>
+                            <span>Precio</span>
+                            <strong>@ventaSeleccionada.precioVenta.ToString("0.##") PP Coins</strong>
+                        </div>
+
+                        <div>
+                            <span>Vendedor</span>
+                            <strong>@vendedorSeleccionado</strong>
+                        </div>
+
+                        <div>
+                            <span>Saldo restante</span>
+                            <strong class="ganancia">@Math.Max(0, saldo - ventaSeleccionada.precioVenta).ToString("0.##") PP Coins</strong>
+                        </div>
+                    </div>
+
+                    <div class="detalle-acciones">
+                        <button type="button" class="boton-primario" @onclick="ConfirmarCompra">
+                            Sí, comprar
+                        </button>
+
+                        <button type="button" class="boton-secundario" @onclick="CancelarCompra">
+                            Cancelar
+                        </button>
+                    </div>
                 </div>
-            </div>
+            </section>
         </div>
     }
 </div>
 
 @code {
-    private string IconoRecurso(string nombre)
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    private bool EsModal => OnClose.HasDelegate;
+    private string tabMovil = "ofertas";
+
+    private static bool EsHerramientaConImagen(string? nombre, TipoItemEnum? tipo = null)
     {
-        return nombre switch
+        if (tipo == TipoItemEnum.Herramienta)
+            return true;
+
+        var n = nombre?.Trim().ToLowerInvariant() ?? string.Empty;
+        return n is "pala" or "pala de oro" or "pala de diamante"
+            or "pico" or "pico de oro" or "pico de diamante"
+            or "azada de oro"
+            or "guadaña de hierro" or "guadaña de diamante" or "guadaña de fuego";
+    }
+
+    private static string RutaImagenHerramienta(string? nombre)
+    {
+        var carpeta = string.IsNullOrWhiteSpace(nombre)
+            ? "default"
+            : nombre.Trim().ToLowerInvariant().Replace(" ", "-");
+
+        return $"/images/tools/{carpeta}/Main.png?v=4";
+    }
+
+    private static string ClaseRareza(RarezaEnum rareza) =>
+        $"rareza-{rareza.ToString().ToLowerInvariant()}";
+
+    private static string IconoRecurso(string nombre)
+    {
+        return nombre.ToLowerInvariant() switch
         {
-            "Pala" => "🪏",
-            "Pico" => "⛏️",
-            "Pala de Oro" => "🪏",
+            var x when x.Contains("pala") => "🪏",
+            var x when x.Contains("pico") => "⛏️",
+            var x when x.Contains("regadera") => "💧",
+            var x when x.Contains("tomate") => "🍅",
+            var x when x.Contains("zanahoria") => "🥕",
+            var x when x.Contains("maiz") || x.Contains("maíz") => "🌽",
+            var x when x.Contains("semilla") => "🌱",
             _ => "📦"
         };
     }
-    private string GetCardClass(string nombre)
-    {
-        return nombre switch
-        {
-            "Madera" => "card-wood",
-            "Piedra" => "card-stone",
-            "Hierro" => "card-tool",
-            "Semillas" => "card-crop",
-            "Trigo" => "card-crop",
-            "Maíz" => "card-crop",
-            "Zanahorias" => "card-crop",
-            "Patata" => "card-crop",
-            "Papa" => "card-crop",
-            "Pala" => "card-tool",
-            "Pico de Bronce" => "card-tool",
-            "Pico de Diamante" => "card-tool",
-            "Hoz Dorada" => "card-tool",
-            _ => "card-wood"
-        };
-    }
 
-    private void VolverAlHome()
+    private async Task VolverAlHome()
     {
+        if (OnClose.HasDelegate)
+        {
+            await OnClose.InvokeAsync();
+            return;
+        }
+
         NavigationManager.NavigateTo("/");
     }
 
     private List<VentaDTO> ventasDisponibles = new();
     private List<InventarioDTO> inventarioJugador = new();
-    private List<InventarioAgrupado> inventarioAgrupado = new();
+    private List<InventarioDTO> inventarioDisponible = new();
 
     private int itemSeleccionadoId;
-    private int cantidadVenta;
     private double precioVenta;
+    private double saldo;
     private string mensajePublicacion = "";
+    private string claseMensaje = "mensaje-exito";
 
     private bool mostrarConfirmacion = false;
     private VentaDTO? ventaSeleccionada;
     private bool cargando = true;
     private bool error = false;
 
-    private class InventarioAgrupado
+    private static string FormatearDurabilidad(int actual, int maxima) =>
+        maxima < 0 ? "Infinita" : $"{actual}/{maxima}";
+
+    private static bool EsPalaDefault(InventarioDTO item) =>
+        item.idRecurso == 1 ||
+        item.durabilidad < 0 ||
+        (string.Equals(item.nombre?.Trim(), "Pala", StringComparison.OrdinalIgnoreCase) && item.valor <= 0);
+
+    private int DurabilidadActual(InventarioDTO item) =>
+        JugadorState.__jugador?.items?.FirstOrDefault(i => i.Id == item.Id)?.durabilidad
+        ?? item.durabilidadItem;
+
+    private void SincronizarInventarioEnMemoria()
     {
-        public int IdRepresentativo { get; set; }
-        public int idRecurso { get; set; }
-        public string nombre { get; set; } = string.Empty;
-        public int cantidadTotal { get; set; }
+        if (JugadorState.__jugador == null)
+            return;
+
+        var itemsEnMemoria = inventarioDisponible
+            .Select(i => new ItemDTO
+            {
+                Id = i.Id,
+                cantidad = i.cantidad,
+                durabilidad = DurabilidadActual(i),
+                idJugador = i.idJugador,
+                idRecurso = i.idRecurso
+            })
+            .ToList();
+
+        JugadorState.__jugador.RefrescarItems(itemsEnMemoria);
+        JugadorState.NotificarCambios();
     }
 
-    private void ActualizarInventarioAgrupado()
+    private void ActualizarInventarioDisponible()
     {
-        inventarioAgrupado = inventarioJugador
-            .Where(x => !string.IsNullOrWhiteSpace(x.nombre))
-            .GroupBy(x => x.idRecurso)
-            .Select(g =>
-            {
-                var primero = g.First();
-
-                return new InventarioAgrupado
-                {
-                    IdRepresentativo = primero.Id,
-                    idRecurso = g.Key,
-                    nombre = primero.nombre,
-                    cantidadTotal = g.Sum(x => x.cantidad)
-                };
-            })
-            .OrderBy(x => x.nombre)
+        inventarioDisponible = inventarioJugador
+            .Where(x => !string.IsNullOrWhiteSpace(x.nombre) && x.cantidad > 0)
+            .OrderBy(x => EsPalaDefault(x))
+            .ThenBy(x => x.nombre)
+            .ThenBy(x => x.Id)
             .ToList();
+    }
+
+    private async Task ActualizarSaldoAsync(int jugadorId)
+    {
+        var jugador = await JugadorServicio.ObtenerPorId(jugadorId);
+        if (jugador != null)
+        {
+            saldo = jugador.ppCoins;
+            if (JugadorState.__jugador != null)
+            {
+                JugadorState.__jugador.ppCoins = jugador.ppCoins;
+                JugadorState.NotificarCambios();
+            }
+        }
+        else if (JugadorState.__jugador != null)
+        {
+            saldo = JugadorState.__jugador.ppCoins;
+        }
     }
 
     protected override async Task OnInitializedAsync()
@@ -351,12 +442,14 @@
         }
 
         int jugadorId = JugadorState.__jugador.Id;
+        saldo = JugadorState.__jugador.ppCoins;
 
         try
         {
             ventasDisponibles = await VentaServicio.ObtenerDisponibles(jugadorId);
             inventarioJugador = await ItemServicio.ObtenerInventario(jugadorId);
-            ActualizarInventarioAgrupado();
+            ActualizarInventarioDisponible();
+            await ActualizarSaldoAsync(jugadorId);
         }
         catch
         {
@@ -368,25 +461,33 @@
         }
     }
 
+    private void MostrarMensaje(string texto, bool exito)
+    {
+        mensajePublicacion = texto;
+        claseMensaje = exito ? "mensaje-exito" : "mensaje-error";
+    }
+
     private async Task PublicarIntercambio()
     {
         mensajePublicacion = "";
 
         if (itemSeleccionadoId == 0)
         {
-            mensajePublicacion = "Seleccioná un recurso.";
+            MostrarMensaje("Seleccioná un recurso.", false);
             return;
         }
 
-        if (cantidadVenta <= 0)
+        var itemElegido = inventarioDisponible.FirstOrDefault(x => x.Id == itemSeleccionadoId);
+        if (itemElegido != null && EsPalaDefault(itemElegido))
         {
-            mensajePublicacion = "Ingresá una cantidad válida.";
+            MostrarMensaje("No podés publicar tu herramienta inicial.", false);
+            itemSeleccionadoId = 0;
             return;
         }
 
         if (precioVenta < 0)
         {
-            mensajePublicacion = "Ingresá un precio válido.";
+            MostrarMensaje("Ingresá un precio válido.", false);
             return;
         }
 
@@ -402,8 +503,9 @@
         {
             idJugadorVendedor = jugadorId,
             idJugadorComprador = null,
-            cantidadVenta = cantidadVenta,
-            precioVenta = precioVenta
+            cantidadVenta = 1,
+            precioVenta = precioVenta,
+            durabilidadItem = itemElegido != null ? DurabilidadActual(itemElegido) : 0
         };
 
         var creada = await VentaServicio.PublicarIntercambio(
@@ -412,20 +514,19 @@
 
         if (creada)
         {
-            mensajePublicacion = "Intercambio publicado correctamente.";
+            MostrarMensaje("Intercambio publicado correctamente.", true);
 
             ventasDisponibles = await VentaServicio.ObtenerDisponibles(jugadorId);
-
             inventarioJugador = await ItemServicio.ObtenerInventario(jugadorId);
-            ActualizarInventarioAgrupado();
+            ActualizarInventarioDisponible();
+            SincronizarInventarioEnMemoria();
 
             itemSeleccionadoId = 0;
-            cantidadVenta = 0;
             precioVenta = 0;
         }
         else
         {
-            mensajePublicacion = "No se pudo publicar el intercambio.";
+            MostrarMensaje("No se pudo publicar el intercambio.", false);
         }
     }
 
@@ -435,9 +536,12 @@
         mostrarConfirmacion = true;
     }
 
-    private void SeleccionarRecursoInventario(int itemId)
+    private void SeleccionarRecursoInventario(InventarioDTO item)
     {
-        itemSeleccionadoId = itemId;
+        if (EsPalaDefault(item))
+            return;
+
+        itemSeleccionadoId = item.Id;
     }
 
     private void CancelarCompra()
@@ -469,43 +573,18 @@
 
         if (comprado)
         {
-            mensajePublicacion = "Compra realizada correctamente.";
+            MostrarMensaje("Compra realizada correctamente.", true);
             ventasDisponibles = await VentaServicio.ObtenerDisponibles(jugadorId);
             inventarioJugador = await ItemServicio.ObtenerInventario(jugadorId);
-            ActualizarInventarioAgrupado();
+            ActualizarInventarioDisponible();
+            SincronizarInventarioEnMemoria();
+            await ActualizarSaldoAsync(jugadorId);
         }
         else
         {
-            mensajePublicacion = "No se pudo realizar la compra.";
+            MostrarMensaje("No se pudo realizar la compra.", false);
         }
 
         ventaSeleccionada = null;
-    }
-
-    private async Task ComprarIntercambio(int idVenta)
-    {
-        if (JugadorState.__jugador == null)
-        {
-            NavigationManager.NavigateTo("/login");
-            return;
-        }
-
-        int jugadorId = JugadorState.__jugador.Id;
-
-        var comprado = await VentaServicio.ComprarIntercambio(
-            idVenta,
-            jugadorId);
-
-        if (comprado)
-        {
-            mensajePublicacion = "Compra realizada correctamente.";
-            ventasDisponibles = await VentaServicio.ObtenerDisponibles(jugadorId);
-            inventarioJugador = await ItemServicio.ObtenerInventario(jugadorId);
-            ActualizarInventarioAgrupado();
-        }
-        else
-        {
-            mensajePublicacion = "No se pudo realizar la compra.";
-        }
     }
 }

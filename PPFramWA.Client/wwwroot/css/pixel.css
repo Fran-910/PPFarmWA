@@ -110,6 +110,12 @@ body {
     color: var(--tf-text);
     font-family: var(--tf-font-retro);
     overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+}
+
+button {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
 }
 
 img,
@@ -219,12 +225,17 @@ svg {
     position: relative;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: safe center;
     align-items: center;
     width: 100%;
+    height: 100vh;
+    height: 100dvh;
     min-height: 100vh;
     min-height: 100dvh;
-    padding: 4px;
+    padding: 16px 12px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
     box-sizing: border-box;
 }
 
@@ -235,15 +246,10 @@ svg {
     width: 100%;
     max-width: 560px;
     margin: 0 auto;
+    flex-shrink: 0;
     background: #0d1017;
     padding: 4px;
     box-shadow: 0 8px 0 rgba(0, 0, 0, 0.8), 0 0 0 2px #000;
-}
-
-/* Los acentos de esquina (.pf-corner) sobresalen 4px y generaban barras de
-   scroll; overflow:hidden recorta el desborde sin alterar el diseno. */
-body {
-    overflow: hidden;
 }
 
 /* Bisel de madera del panel, equivalente al inset de .modal-juego.
@@ -719,4 +725,116 @@ body {
 @keyframes cooldownAparecer {
     from { opacity: 0; }
     to { opacity: 1; }
+}
+
+/* ============================================================================
+   RESPONSIVE MOVIL (pantallas chicas y tactiles)
+   ============================================================================ */
+
+@media (max-width: 768px) {
+    .mensaje-guardado {
+        top: calc(64px + env(safe-area-inset-top, 0px));
+        bottom: auto;
+        left: 12px;
+        right: 12px;
+        max-width: none;
+        padding: 10px 12px;
+        text-align: center;
+        font-size: 11px;
+    }
+
+    .equipped-hud {
+        gap: 6px;
+        margin-bottom: 0;
+    }
+
+    .equipped-frame {
+        width: 60px;
+        height: 60px;
+        padding: 5px;
+        margin-bottom: 0;
+    }
+
+    .durability {
+        margin-top: 2px;
+    }
+
+    .durability p {
+        font-size: 9px;
+    }
+
+    .cosecha-popup {
+        gap: 4px;
+        padding: 2px 5px;
+    }
+
+    .cosecha-popup p {
+        font-size: 8px;
+    }
+
+    .cooldown-tiempo {
+        font-size: 8px;
+    }
+}
+
+@media (max-width: 640px) {
+    .pf-auth {
+        padding: max(16px, env(safe-area-inset-top, 0px)) 14px max(16px, env(safe-area-inset-bottom, 0px));
+    }
+
+    .pf-title {
+        margin-bottom: 14px;
+    }
+
+    .pf-cabecera {
+        padding: 10px 12px;
+    }
+
+    .pf-cabecera h1 {
+        font-size: clamp(10px, 3.6vw, 13px);
+    }
+
+    .pf-field {
+        gap: 6px;
+    }
+
+    .pf-field label {
+        font-size: 11px;
+    }
+
+    /* 16px evita zoom automatico en iOS Safari al enfocar inputs */
+    .pf-input input {
+        font-family: var(--tf-font-retro);
+        font-size: 16px;
+        padding: 11px 12px;
+    }
+
+    .pf-error {
+        font-size: 11px;
+        padding: 8px 10px;
+    }
+
+    .pf-footer {
+        font-size: 10px;
+        padding: 8px 12px;
+    }
+
+    .custom-btn {
+        min-height: 42px;
+        padding: 10px;
+        font-size: 9px;
+    }
+}
+
+@media (max-height: 540px) {
+    .pf-title {
+        font-size: clamp(20px, 5vw, 34px);
+        margin-bottom: 8px;
+    }
+
+    .equipped-frame {
+        width: 50px;
+        height: 50px;
+        padding: 4px;
+    }
 }

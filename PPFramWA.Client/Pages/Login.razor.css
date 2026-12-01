@@ -43,8 +43,15 @@
     font-size: 8px;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 640px) {
     .pf-body {
-        padding: 12px;
+        padding: 14px 12px;
+    }
+
+    .boton-primario.iniciar,
+    .custom-btn.crear {
+        min-height: 44px;
+        padding: 12px 10px;
+        font-size: 10px;
     }
 }

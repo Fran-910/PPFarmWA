@@ -94,6 +94,37 @@
 /* En vertical la valla se pega al header en vez de flotar en el centro */
 @media (max-height: 700px) {
     .huerta-container {
-        margin: 16px 0;
+        margin: 8px 0;
+    }
+}
+
+/* En movil no hay barra lateral fija al costado: la huerta aprovecha todo el ancho */
+@media (max-width: 768px) {
+    .huerta-container {
+        --gap: clamp(4px, 1.4vw, 8px);
+        --celda-max: clamp(58px, min((94vw - 36px) / var(--celdas), (100dvh - 280px) / 3), 124px);
+        margin: auto 0;
+    }
+
+    .pixel-wood-fence {
+        width: min(100%, calc(var(--grid-max) + 28px));
+        padding: 7px;
+        border-width: 5px;
+        box-shadow: inset 0 0 0 3px var(--tf-fence-hi), 0 6px 0 rgba(0, 0, 0, 0.45);
+    }
+}
+
+/* En telefono horizontal (poca altura) */
+@media (max-width: 900px) and (max-height: 520px) {
+    .huerta-container {
+        --gap: 4px;
+        --celda-max: clamp(44px, (100dvh - 160px) / 3, 86px);
+        margin: 4px 0;
+    }
+
+    .pixel-wood-fence {
+        width: min(100%, calc(var(--grid-max) + 22px));
+        padding: 5px;
+        border-width: 4px;
     }
 }
