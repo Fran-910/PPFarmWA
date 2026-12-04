@@ -1,7 +1,6 @@
-﻿using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
+﻿
 using PPFarmWA.Shared.Catalogos;
 using PPFramWA.Client.Services;
-using System.Runtime.CompilerServices;
 
 namespace PPFramWA.Client.Domains
 {
@@ -11,22 +10,40 @@ namespace PPFramWA.Client.Domains
         public int vidaMaxima { get; set; }
         public int xp { get; set; }
         public int points { get; set; }
-        public string skinRoute { get; set; }
+        public string skinRoute { get; set; } = string.Empty;
 
         public JugadorState jugadorStateCultivo;
 
-        //Valores base
+        private readonly JugadorServicio _jugadorServicio;
+        private bool cosechaEnProceso;
+
+        // Valores base del cultivo.
         public float VIDA_BASE { get; set; } = 10f;
         public float ESCALA { get; set; } = 5f;
 
-        public Cultivo(JugadorState jugadorState)
+        public Cultivo(
+            JugadorState jugadorState,
+            JugadorServicio jugadorServicio)
         {
             jugadorStateCultivo = jugadorState;
+            _jugadorServicio = jugadorServicio;
+
             ResetCultivo();
         }
+
         public void ResetCultivo()
         {
-            int vidaCalculada = (int)MathF.Round(VIDA_BASE + MathF.Pow(jugadorStateCultivo.__jugador!.level - 1, 2) * ESCALA);
+            var jugador = jugadorStateCultivo.__jugador;
+
+            if (jugador == null)
+                return;
+
+            int nivel = Math.Max(1, jugador.level);
+
+            int vidaCalculada = (int)MathF.Round(
+                VIDA_BASE +
+                MathF.Pow(nivel - 1, 2) * ESCALA);
+
             vida = vidaCalculada;
             vidaMaxima = vidaCalculada;
             xp = 0;
@@ -35,76 +52,149 @@ namespace PPFramWA.Client.Domains
 
         public void CalcularSkin()
         {
+            var jugador = jugadorStateCultivo.__jugador;
+
+            if (jugador == null || CultivosSkin.values.Count == 0)
+                return;
+
             var umbralSeguro = CultivosSkin.values
-            .Where(x => x.Key >= jugadorStateCultivo.__jugador!.level)
-            .Select(x => (int?)x.Key)
-            .Min();
+                .Where(x => x.Key >= jugador.level)
+                .Select(x => (int?)x.Key)
+                .Min();
 
-            int umbralDeNivelActual = umbralSeguro ?? CultivosSkin.values.Keys.Max();
+            int umbralDeNivelActual =
+                umbralSeguro ?? CultivosSkin.values.Keys.Max();
 
-            skinRoute = $"/Cultivo{CultivosSkin.values[umbralDeNivelActual]}.png";
+            skinRoute =
+                $"/Cultivo{CultivosSkin.values[umbralDeNivelActual]}.png";
         }
 
-        //Logica de hit para reducir la vida de los cultivos y ejecutar cosechado
-        public void Golpeado(int damage)
+        // Lógica de golpe y daño del cultivo.
+        public async Task Golpeado(int damage)
         {
-            var currentTool = jugadorStateCultivo.__jugador.currentItem;
+            var jugador = jugadorStateCultivo.__jugador;
 
+            if (jugador == null || damage <= 0 || vida <= 0)
+                return;
 
-            if (currentTool is null)
+            var currentTool = jugador.currentItem;
+
+            if (currentTool == null)
+                return;
+
+            if (currentTool.durabilidad <= 0 &&
+                currentTool.durabilidad != -1)
             {
                 return;
             }
 
-            if(!(currentTool.durabilidad > 0) && (currentTool.durabilidad != -1))
+            if (currentTool.durabilidad != -1)
             {
+                currentTool.durabilidad--;
+
+                if (currentTool.durabilidad <= 0)
+                {
+                    currentTool.durabilidad = 0;
+
+                    jugador.CambioUltimaHerramienta(0);
+                    jugador.ItemDestroy(currentTool);
+                }
+            }
+
+            vida -= damage;
+
+            if (vida <= 0)
+            {
+                vida = 0;
+                await Cosechado();
+            }
+        }
+
+        // La XP se mantiene en el cliente.
+        // Los Points se calculan y acreditan desde el servidor.
+        public async Task Cosechado()
+        {
+            if (cosechaEnProceso)
                 return;
 
-            }
+            cosechaEnProceso = true;
 
-            if (vida > 0)
+            try
             {
+                var jugador = jugadorStateCultivo.__jugador;
 
-                if(!(currentTool.durabilidad == -1))
+                if (jugador == null)
+                    return;
+
+                // Mantener la fórmula original de experiencia.
+                int xpGain = jugador.level * 5;
+
+                xp = xpGain;
+                points = 0;
+
+                jugador.experiencia += xpGain;
+
+                // Solicitar los Points al servidor.
+                var resultado =
+                    await _jugadorServicio.AcreditarPointsPorCosecha(
+                        jugador.Id);
+
+                if (resultado.Exito)
                 {
-                    currentTool.durabilidad = currentTool.durabilidad - 1;
+                    // Mostrar la recompensa recibida.
+                    points = resultado.Recompensa;
 
-                    if (currentTool.durabilidad <= 0)
-                    {
-                        currentTool.durabilidad = 0;
-                        jugadorStateCultivo.__jugador.CambioUltimaHerramienta(0);
-                        jugadorStateCultivo.__jugador.ItemDestroy(currentTool);
-                    }
+                    // Actualizar el saldo confirmado por el servidor.
+                    jugador.points = resultado.Points;
+                }
+                else
+                {
+                    Console.WriteLine(
+                        $"No se acreditaron Points: {resultado.Mensaje}");
                 }
 
-                vida -= damage;
+                // Mantener el sistema original de subida de nivel.
+                jugador.SubirDeNivel();
 
-                if (vida <= 0)
+                // Guardar el nivel y la experiencia.
+                var guardado =
+                    await _jugadorServicio.GuardarPartida(jugador);
+
+                if (!guardado.Exito)
                 {
-                    vida = 0;
-                    Cosechado();
+                    Console.WriteLine(
+                        $"Error al guardar la partida: {guardado.Mensaje}");
                 }
+
+                jugadorStateCultivo.NotificarCambios();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(
+                    $"Error durante la cosecha: {ex.Message}");
+            }
+            finally
+            {
+                cosechaEnProceso = false;
             }
         }
 
-        public void Cosechado()
+        // Tiempo que tarda el cultivo en volver a crecer.
+        // Este cooldown es del cultivo, no de la recompensa del servidor.
+        public async Task CooldownCultivo()
         {
-            var xpGain = jugadorStateCultivo.__jugador!.level * 5;
-            var pointsGain = jugadorStateCultivo.__jugador!.level * 2;
+            var jugador = jugadorStateCultivo.__jugador;
 
-            xp = xpGain;
-            points = pointsGain;
+            if (jugador == null)
+                return;
 
-            jugadorStateCultivo.__jugador!.experiencia = jugadorStateCultivo.__jugador!.experiencia + xpGain;
-            jugadorStateCultivo.__jugador!.points = jugadorStateCultivo.__jugador!.points + pointsGain;
+            double cooldown =
+                10.0 / (1.0 + (jugador.level - 1) * 0.1);
 
-            jugadorStateCultivo.NotificarCambios();
-            jugadorStateCultivo.__jugador!.SubirDeNivel();
+            await Task.Delay(TimeSpan.FromSeconds(cooldown));
+
+            ResetCultivo();
         }
-
-        // Segundos que tarda el cultivo en volver a estar listo.
-        // Se calcula con el nivel actual del jugador.
-        public double CooldownSegundos => 10 / (1 + (jugadorStateCultivo.__jugador!.level - 1) * 0.1);
 
         public async Task HitCooldown()
         {

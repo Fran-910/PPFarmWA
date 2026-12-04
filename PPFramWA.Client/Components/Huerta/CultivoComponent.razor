@@ -1,9 +1,18 @@
 ﻿@using PPFarmWA.Shared.Catalogos
+@using PPFramWA.Client.Domains
+@using PPFramWA.Client.Services
 @inject JugadorState jugadorState
+@inject JugadorServicio jugadorServicio
 @implements IDisposable
-<button style="cursor: @cursorActual" @onmousedown="CambiarAClick" @onmouseup="RestablecerAMain" @onmouseover="RestablecerAMain" class="cultivo" @onclick="OnClick">
 
-    @if (estado != CultivoState.cosechado && cultivo!.vida < cultivo.vidaMaxima)
+<button style="cursor: @cursorActual"
+        @onmousedown="CambiarAClick"
+        @onmouseup="RestablecerAMain"
+        @onmouseover="RestablecerAMain"
+        class="cultivo"
+        @onclick="OnClick">
+
+    @if (estado != CultivoState.cosechado && cultivo != null && cultivo.vida < cultivo.vidaMaxima)
     {
         <div class="life-bar-container">
             <div class="life-bar-fill @ObtenerClaseColorBarra()"
@@ -13,15 +22,7 @@
     }
 
     <img class="cultivo-image @estado" src="/images/cultivos/@cultivo!.skinRoute" alt="Cultivo" draggable="false" />
-
-    @if (estado == CultivoState.cosechado)
-    {
-        <div class="cooldown-overlay">
-            <img class="cooldown-reloj" src="/images/ui/cooldown/hourglass.gif" alt="" aria-hidden="true" draggable="false" />
-            <span class="cooldown-tiempo">@FormatearSegundos(segundosRestantes)</span>
-        </div>
-    }
-
+    
     @if (mostrarPopup)
     {
         <div class="cosecha-popup" draggable="false">
@@ -32,44 +33,65 @@
 </button>
 
 @code {
-
     public Cultivo? cultivo;
     public CultivoState estado = CultivoState.listo;
+
     public bool mostrarPopup { get; set; } = false;
+
     private double PorcentajeVida;
-    private double segundosRestantes;
-    private CancellationTokenSource? cooldownCts;
     string cursorActual = string.Empty;
     private Jugador? jugadorSuscrito;
+    private bool accionEnProceso;
 
     protected override void OnInitialized()
     {
-        cultivo = new(jugadorState);
+        if (jugadorState.__jugador == null)
+            return;
+
+        cultivo = new Cultivo(jugadorState, jugadorServicio);
+
         cultivo.CalcularSkin();
+
         jugadorSuscrito = jugadorState.__jugador;
-        jugadorSuscrito!.OnSubioNivel += cultivo.CalcularSkin;
+        jugadorSuscrito.OnSubioNivel += cultivo.CalcularSkin;
     }
 
     public async Task OnClick()
     {
+        if (cultivo == null || jugadorState.__jugador == null)
+            return;
+
+        if (accionEnProceso)
+            return;
 
         if (estado == CultivoState.listo || estado == CultivoState.standby)
         {
-            cultivo!.Golpeado(jugadorState.__jugador!.recurso.eficiencia);
-            ActualizarPorcentajeVida();
+            accionEnProceso = true;
 
-            await hitAnim();
-        }
-        else
-        {
-            Console.WriteLine("Nothing");
+            try
+            {
+                await cultivo.Golpeado(
+                    jugadorState.__jugador.recurso.eficiencia
+                );
+
+                ActualizarPorcentajeVida();
+
+                await hitAnim();
+            }
+            finally
+            {
+                accionEnProceso = false;
+            }
         }
     }
 
     public async Task hitAnim()
     {
-        estado = CultivoState.hit;
+        if (cultivo == null)
+            return;
 
+        estado = CultivoState.hit;
+        
         if (cultivo!.vida <= 0)
         {
             estado = CultivoState.cosechado;
@@ -85,65 +107,42 @@
             var finCooldown = DateTime.UtcNow.AddSeconds(cultivo.CooldownSegundos);
             segundosRestantes = cultivo.CooldownSegundos;
             StateHasChanged();
+            await cultivo.CooldownCultivo();
 
-            try
-            {
-                while (DateTime.UtcNow < finCooldown)
-                {
-                    segundosRestantes = Math.Max(0, (finCooldown - DateTime.UtcNow).TotalSeconds);
-                    StateHasChanged();
-                    await Task.Delay(100, token);
-                }
-            }
-            catch (TaskCanceledException)
-            {
-                return;
-            }
-
-            segundosRestantes = 0;
-            cultivo.ResetCultivo();
             mostrarPopup = false;
             estado = CultivoState.listo;
+
+            ActualizarPorcentajeVida();
         }
 
         StateHasChanged();
+
         await cultivo.HitCooldown();
+
         estado = CultivoState.standby;
-    }
-
-    // "5s" mientras falta 1s o mas; "0.2s" en el ultimo segundo.
-    private static string FormatearSegundos(double segundos)
-    {
-        if (segundos <= 0)
-            return "0s";
-
-        if (segundos >= 1)
-            return $"{Math.Ceiling(segundos)}s";
-
-        var decimas = Math.Floor(segundos * 10) / 10.0;
-        return decimas.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + "s";
+        StateHasChanged();
     }
     
     public void CambiarAClick()
     {
         var name = jugadorState.__jugador!.recurso?.nombre?.ToLower().Replace(" ", "-") ?? "default";
         if (jugadorState.__jugador.recurso?.Id == 0) name = "default";
-        cursorActual = $"url('/images/tools/{name}/Click.png?v=4'), auto";
+        cursorActual = $"url('/images/tools/{name}/Click.png'), auto";
     }
 
     public void RestablecerAMain()
     {
         var name = jugadorState.__jugador!.recurso?.nombre?.ToLower().Replace(" ", "-") ?? "default";
         if (jugadorState.__jugador.recurso?.Id == 0) name = "default";
-        cursorActual = $"url('/images/tools/{name}/Main.png?v=4'), auto";
+        cursorActual = $"url('/images/tools/{name}/Main.png'), auto";
     }
-
 
     private void ActualizarPorcentajeVida()
     {
         if (cultivo != null && cultivo.vidaMaxima > 0)
         {
-            PorcentajeVida = (double)cultivo.vida / cultivo.vidaMaxima * 100;
+            PorcentajeVida =
+                (double)cultivo.vida / cultivo.vidaMaxima * 100;
         }
         else
         {
@@ -153,8 +152,12 @@
 
     private string ObtenerClaseColorBarra()
     {
-        if (PorcentajeVida > 50) return "hp-alta";
-        if (PorcentajeVida > 20) return "hp-media";
+        if (PorcentajeVida > 50)
+            return "hp-alta";
+
+        if (PorcentajeVida > 20)
+            return "hp-media";
+
         return "hp-baja";
     }
 
@@ -170,10 +173,8 @@
 
     public void Dispose()
     {
-        cooldownCts?.Cancel();
-        cooldownCts?.Dispose();
-
         if (cultivo is not null && jugadorSuscrito is not null)
             jugadorSuscrito.OnSubioNivel -= cultivo.CalcularSkin;
+        }
     }
 }
