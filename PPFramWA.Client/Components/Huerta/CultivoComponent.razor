@@ -22,9 +22,17 @@
         </div>
     }
 
-    <img class="cultivo-image @estado" src="/images/cultivos/@cultivo!.skinRoute" alt="Cultivo" draggable="false" />
-    
-    @if (mostrarPopup)
+    <img class="cultivo-image @estado" src="/images/cultivos/@(cultivo?.skinRoute)" alt="Cultivo" draggable="false" />
+
+    @if (estado == CultivoState.cosechado)
+    {
+        <div class="cooldown-overlay">
+            <img class="cooldown-reloj" src="/images/ui/cooldown/hourglass.gif" alt="" aria-hidden="true" draggable="false" />
+            <span class="cooldown-tiempo">@FormatearSegundos(segundosRestantes)</span>
+        </div>
+    }
+
+    @if (mostrarPopup && cultivo != null)
     {
         <div class="cosecha-popup" draggable="false">
             <p class="xp-txt">+@cultivo.xp XP</p>
@@ -40,6 +48,8 @@
     public bool mostrarPopup { get; set; } = false;
 
     private double PorcentajeVida;
+    private double segundosRestantes;
+    private CancellationTokenSource? cooldownCts;
     string cursorActual = string.Empty;
     private Jugador? jugadorSuscrito;
     private bool accionEnProceso;
@@ -117,8 +127,23 @@
             var finCooldown = DateTime.UtcNow.AddSeconds(cultivo.CooldownSegundos);
             segundosRestantes = cultivo.CooldownSegundos;
             StateHasChanged();
-            await cultivo.CooldownCultivo();
 
+            try
+            {
+                while (DateTime.UtcNow < finCooldown)
+                {
+                    segundosRestantes = Math.Max(0, (finCooldown - DateTime.UtcNow).TotalSeconds);
+                    StateHasChanged();
+                    await Task.Delay(100, token);
+                }
+            }
+            catch (TaskCanceledException)
+            {
+                return;
+            }
+
+            segundosRestantes = 0;
+            cultivo.ResetCultivo();
             mostrarPopup = false;
             estado = CultivoState.listo;
 
@@ -132,19 +157,38 @@
         estado = CultivoState.standby;
         StateHasChanged();
     }
+
+    // "5s" mientras falta 1s o mas; "0.2s" en el ultimo segundo.
+    private static string FormatearSegundos(double segundos)
+    {
+        if (segundos <= 0)
+            return "0s";
+
+        if (segundos >= 1)
+            return $"{Math.Ceiling(segundos)}s";
+
+        var decimas = Math.Floor(segundos * 10) / 10.0;
+        return decimas.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + "s";
+    }
     
     public void CambiarAClick()
     {
-        var name = jugadorState.__jugador!.recurso?.nombre?.ToLower().Replace(" ", "-") ?? "default";
+        if (jugadorState.__jugador == null)
+            return;
+
+        var name = jugadorState.__jugador.recurso?.nombre?.ToLower().Replace(" ", "-") ?? "default";
         if (jugadorState.__jugador.recurso?.Id == 0) name = "default";
-        cursorActual = $"url('/images/tools/{name}/Click.png'), auto";
+        cursorActual = $"url('/images/tools/{name}/Click.png?v=4'), auto";
     }
 
     public void RestablecerAMain()
     {
-        var name = jugadorState.__jugador!.recurso?.nombre?.ToLower().Replace(" ", "-") ?? "default";
+        if (jugadorState.__jugador == null)
+            return;
+
+        var name = jugadorState.__jugador.recurso?.nombre?.ToLower().Replace(" ", "-") ?? "default";
         if (jugadorState.__jugador.recurso?.Id == 0) name = "default";
-        cursorActual = $"url('/images/tools/{name}/Main.png'), auto";
+        cursorActual = $"url('/images/tools/{name}/Main.png?v=4'), auto";
     }
 
     private void ActualizarPorcentajeVida()
@@ -183,7 +227,11 @@
 
     public void Dispose()
     {
+        cooldownCts?.Cancel();
+        cooldownCts?.Dispose();
+
         if (cultivo is not null && jugadorSuscrito is not null)
+        {
             jugadorSuscrito.OnSubioNivel -= cultivo.CalcularSkin;
         }
     }
