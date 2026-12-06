@@ -3,6 +3,7 @@
 @using PPFramWA.Client.Services
 @inject JugadorState jugadorState
 @inject JugadorServicio jugadorServicio
+@inject AudioServicio audioServicio
 @implements IDisposable
 
 <button style="cursor: @cursorActual"
@@ -73,6 +74,15 @@
                 await cultivo.Golpeado(
                     jugadorState.__jugador.recurso.eficiencia
                 );
+
+                try
+                {
+                    await audioServicio.ReproducirCosechaAsync();
+                }
+                catch
+                {
+                    // No bloquear la jugabilidad si falla el audio.
+                }
 
                 ActualizarPorcentajeVida();
 
@@ -178,3 +188,4 @@
         }
     }
 }
+

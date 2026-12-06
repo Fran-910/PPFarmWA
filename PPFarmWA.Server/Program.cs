@@ -19,6 +19,7 @@ builder.Services.AddScoped<IItemRepositorio, ItemRepositorio>();
 builder.Services.AddScoped<IRecursoRepositorio, RecursoRepositorio>();
 builder.Services.AddScoped<IJugadorRepositorio, JugadorRepositorio>();
 builder.Services.AddScoped<IVentaRepositorio, VentaRepositorio>();
+builder.Services.AddScoped<IConfiguracionRepositorio, ConfiguracionRepositorio>();
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();

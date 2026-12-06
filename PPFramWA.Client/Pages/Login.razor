@@ -3,6 +3,8 @@
 @inject NavigationManager Navigation
 @inject HttpClient Http
 @inject JugadorState jugadorState
+@inject ConfiguracionServicio configuracionServicio
+@inject AudioServicio audioServicio
 
 <div class="pf-auth terrain-bg">
     <div class="pf-title">PP FARM</div>
@@ -130,6 +132,8 @@
                 {
                     jugadorState.EstablecerJugador(sesion);
 
+                    await AplicarConfiguracionJugadorAsync(sesion.JugadorId);
+
                     // 4. Redirigimos al Home (/)
                     Navigation.NavigateTo("/");
                     return;
@@ -154,6 +158,26 @@
         finally
         {
             cargando = false;
+        }
+    }
+
+    private async Task AplicarConfiguracionJugadorAsync(int jugadorId)
+    {
+        try
+        {
+            var config = await configuracionServicio.ObtenerPorJugadorAsync(jugadorId);
+            if (config is null)
+                return;
+
+            await audioServicio.ConfigurarVolumenAsync(
+                config.VolumenGeneral,
+                config.VolumenEfectos,
+                config.VolumenMusica,
+                config.Silenciado);
+        }
+        catch
+        {
+            // No bloquear el login si la configuración no se puede cargar.
         }
     }
 }

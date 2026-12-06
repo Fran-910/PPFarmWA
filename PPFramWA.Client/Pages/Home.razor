@@ -5,6 +5,8 @@
 @inject JugadorServicio jugadorServicio
 @inject CatalogoRecursos catalogoRecursos
 @inject NavigationManager navigationManager
+@inject ConfiguracionServicio configuracionServicio
+@inject AudioServicio audioServicio
 
 <PageTitle>Home</PageTitle>
 
@@ -195,6 +197,13 @@
             <InventarioModal OnClose="CerrarModales" />
         }
 
+        @if (mostrarConfiguracion)
+        {
+            <ConfiguracionSonidoModal Configuracion="configuracionSonido"
+                                      OnCerrar="CerrarConfiguracion"
+                                      OnConfiguracionCambiada="OnConfiguracionSonidoCambiada" />
+        }
+
     </div>
 }
 
@@ -210,6 +219,8 @@
     private bool mostrarTienda;
     private bool mostrarInventario;
     private bool mostrarInternet;
+    private bool mostrarConfiguracion;
+    private ConfiguracionDTO configuracionSonido = new();
 
     private string? mensajeGuardado;
     private bool exitoGuardado;
@@ -236,7 +247,7 @@
     {
         if (jugadorState.__jugador is null)
         {
-            navigationManager.NavigateTo("/login");
+            navigationManager.NavigateTo("/inicio");
             return;
         }
 
@@ -257,6 +268,8 @@
         recursos = await catalogoRecursos.ObtenerRecursosAsync();
 
         SetUpTool();
+
+        await CargarConfiguracionSonidoAsync();
     }
 
     public void Actualizar()
@@ -359,7 +372,49 @@
     public void IrAConfiguracion()
     {
         mostrarMenuMovil = false;
-        navigationManager.NavigateTo("/");
+        mostrarTienda = false;
+        mostrarInventario = false;
+        mostrarConfiguracion = true;
+    }
+
+    private void CerrarConfiguracion()
+    {
+        mostrarConfiguracion = false;
+    }
+
+    private async Task CargarConfiguracionSonidoAsync()
+    {
+        var jugador = jugadorState.__jugador;
+        if (jugador is null)
+            return;
+
+        try
+        {
+            var config = await configuracionServicio.ObtenerPorJugadorAsync(jugador.Id);
+            if (config is not null)
+            {
+                configuracionSonido = config;
+            }
+            else
+            {
+                configuracionSonido = new ConfiguracionDTO { JugadorId = jugador.Id };
+            }
+
+            await audioServicio.ConfigurarVolumenAsync(
+                configuracionSonido.VolumenGeneral,
+                configuracionSonido.VolumenEfectos,
+                configuracionSonido.VolumenMusica,
+                configuracionSonido.Silenciado);
+        }
+        catch
+        {
+            // No bloquear la carga del juego si falla la configuración de sonido.
+        }
+    }
+
+    private void OnConfiguracionSonidoCambiada(ConfiguracionDTO config)
+    {
+        configuracionSonido = config;
     }
 
     public void CerrarSesion()
@@ -475,3 +530,4 @@
         mostrarMenuMovil = false;
     }
 }
+

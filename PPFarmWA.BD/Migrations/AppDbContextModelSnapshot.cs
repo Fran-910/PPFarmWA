@@ -21,6 +21,37 @@ namespace PPFarmWA.BD.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("PPFarmWA.BD.Datos.Entity.Configuracion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("JugadorId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silenciado")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("VolumenEfectos")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VolumenGeneral")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VolumenMusica")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("JugadorId")
+                        .IsUnique();
+
+                    b.ToTable("Configuraciones");
+                });
+
             modelBuilder.Entity("PPFarmWA.BD.Datos.Entity.Item", b =>
                 {
                     b.Property<int>("Id")

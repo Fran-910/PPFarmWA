@@ -23,5 +23,7 @@ builder.Services.AddScoped<VentaServicio>();
 builder.Services.AddScoped<ComercioServicio>();
 builder.Services.AddScoped<JugadorState>();
 builder.Services.AddScoped<CatalogoRecursos>();
+builder.Services.AddScoped<AudioServicio>();
+builder.Services.AddScoped<ConfiguracionServicio>();
 
 await builder.Build().RunAsync();

@@ -1,0 +1,59 @@
+﻿@page "/inicio"
+
+@inject NavigationManager Navigation
+@inject AudioServicio audioServicio
+
+<PageTitle>PPFarmWA - Inicio</PageTitle>
+
+<div class="inicio-container terrain-bg">
+    <div class="inicio-frame">
+        <div class="pf-corner pf-corner-tl"></div>
+        <div class="pf-corner pf-corner-tr"></div>
+        <div class="pf-corner pf-corner-bl"></div>
+        <div class="pf-corner pf-corner-br"></div>
+
+        <div class="inicio-panel">
+            <p class="inicio-kicker">BIENVENIDO A</p>
+            <h1 class="inicio-titulo">PP FARM</h1>
+
+            <div class="inicio-divider" aria-hidden="true">
+                <span></span>
+                <span class="inicio-divider-gem"></span>
+                <span></span>
+            </div>
+
+            <button type="button" class="inicio-boton-jugar" @onclick="IrALogin" disabled="@cargando">
+                <span class="inicio-boton-icono" aria-hidden="true">▶</span>
+                <span>@(cargando ? "CARGANDO..." : "JUGAR")</span>
+            </button>
+
+            <p class="inicio-nota">La aventura comienza en tu granja.</p>
+
+            <div class="inicio-version">PPFarmWA v1.0</div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private bool cargando;
+
+    private async Task IrALogin()
+    {
+        if (cargando)
+            return;
+
+        cargando = true;
+
+        try
+        {
+            // Gesto de usuario: permite iniciar música respetando autoplay del navegador.
+            await audioServicio.IniciarMusicaAsync();
+        }
+        catch
+        {
+            // No bloquear la navegación si el audio falla.
+        }
+
+        Navigation.NavigateTo("/login");
+    }
+}

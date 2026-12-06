@@ -1,0 +1,184 @@
+﻿@inject AudioServicio audioServicio
+@inject ConfiguracionServicio configuracionServicio
+
+<div class="modal-fondo" @onclick="CerrarAsync">
+    <section class="modal-juego config-modal"
+             role="dialog"
+             aria-modal="true"
+             aria-label="Configuración de sonido"
+             @onclick:stopPropagation="true">
+
+        <header class="modal-cabecera">
+            <div>
+                <h1>Configuración</h1>
+                <p>Ajustá el sonido del juego.</p>
+            </div>
+
+            <button class="boton-cerrar"
+                    @onclick="CerrarAsync"
+                    aria-label="Cerrar configuración">
+                ×
+            </button>
+        </header>
+
+        <div class="config-body">
+            @if (!string.IsNullOrWhiteSpace(mensaje))
+            {
+                <p class="config-aviso @(error ? "error" : "ok")">@mensaje</p>
+            }
+
+            <div class="config-fila">
+                <div class="config-fila-info">
+                    <label class="config-label" for="vol-general">Volumen general</label>
+                    <span class="config-valor">@Configuracion.VolumenGeneral%</span>
+                </div>
+                <input id="vol-general"
+                       class="config-slider"
+                       type="range"
+                       min="0"
+                       max="100"
+                       step="1"
+                       value="@Configuracion.VolumenGeneral"
+                       disabled="@Configuracion.Silenciado"
+                       @oninput="OnVolumenGeneralInput" />
+            </div>
+
+            <div class="config-fila">
+                <div class="config-fila-info">
+                    <label class="config-label" for="vol-efectos">Volumen de efectos</label>
+                    <span class="config-valor">@Configuracion.VolumenEfectos%</span>
+                </div>
+                <input id="vol-efectos"
+                       class="config-slider"
+                       type="range"
+                       min="0"
+                       max="100"
+                       step="1"
+                       value="@Configuracion.VolumenEfectos"
+                       disabled="@Configuracion.Silenciado"
+                       @oninput="OnVolumenEfectosInput" />
+            </div>
+
+            <div class="config-fila">
+                <div class="config-fila-info">
+                    <label class="config-label" for="vol-musica">Volumen de música</label>
+                    <span class="config-valor">@Configuracion.VolumenMusica%</span>
+                </div>
+                <input id="vol-musica"
+                       class="config-slider"
+                       type="range"
+                       min="0"
+                       max="100"
+                       step="1"
+                       value="@Configuracion.VolumenMusica"
+                       disabled="@Configuracion.Silenciado"
+                       @oninput="OnVolumenMusicaInput" />
+            </div>
+
+            <div class="config-fila config-fila-mute">
+                <div class="config-fila-info">
+                    <span class="config-label">Sonido</span>
+                    <span class="config-valor">@(Configuracion.Silenciado ? "Silenciado" : "Activado")</span>
+                </div>
+                <button type="button" class="config-boton-mute @(Configuracion.Silenciado ? "muted" : "")" @onclick="AlternarSilencioAsync">
+                    @(Configuracion.Silenciado ? "Activar sonido" : "Silenciar")
+                </button>
+            </div>
+        </div>
+
+        <footer class="config-footer">
+            <button type="button" class="config-boton-cerrar" @onclick="CerrarAsync">Cerrar</button>
+        </footer>
+    </section>
+</div>
+
+@code {
+    [Parameter] public ConfiguracionDTO Configuracion { get; set; } = new();
+    [Parameter] public EventCallback OnCerrar { get; set; }
+    [Parameter] public EventCallback<ConfiguracionDTO> OnConfiguracionCambiada { get; set; }
+
+    private string mensaje = string.Empty;
+    private bool error;
+
+    private async Task CerrarAsync()
+    {
+        await GuardarAsync();
+        await OnCerrar.InvokeAsync();
+    }
+
+    private async Task OnVolumenGeneralInput(ChangeEventArgs e)
+    {
+        Configuracion.VolumenGeneral = ParseVolumen(e.Value);
+        await AplicarYNotificarAsync();
+    }
+
+    private async Task OnVolumenEfectosInput(ChangeEventArgs e)
+    {
+        Configuracion.VolumenEfectos = ParseVolumen(e.Value);
+        await AplicarYNotificarAsync();
+    }
+
+    private async Task OnVolumenMusicaInput(ChangeEventArgs e)
+    {
+        Configuracion.VolumenMusica = ParseVolumen(e.Value);
+        await AplicarYNotificarAsync();
+    }
+
+    private async Task AlternarSilencioAsync()
+    {
+        Configuracion.Silenciado = !Configuracion.Silenciado;
+        await AplicarYNotificarAsync();
+        await GuardarAsync();
+    }
+
+    private async Task AplicarYNotificarAsync()
+    {
+        mensaje = string.Empty;
+        error = false;
+
+        try
+        {
+            await audioServicio.ConfigurarVolumenAsync(
+                Configuracion.VolumenGeneral,
+                Configuracion.VolumenEfectos,
+                Configuracion.VolumenMusica,
+                Configuracion.Silenciado);
+        }
+        catch
+        {
+            // Si JS no está disponible, conservar estado en UI.
+        }
+
+        await OnConfiguracionCambiada.InvokeAsync(Configuracion);
+    }
+
+    private async Task GuardarAsync()
+    {
+        if (Configuracion.JugadorId <= 0)
+            return;
+
+        try
+        {
+            var ok = await configuracionServicio.GuardarAsync(Configuracion);
+            if (!ok)
+            {
+                error = true;
+                mensaje = "No se pudo guardar la configuración en el servidor.";
+            }
+        }
+        catch
+        {
+            error = true;
+            mensaje = "No se pudo guardar la configuración en el servidor.";
+        }
+    }
+
+    private static int ParseVolumen(object? value)
+    {
+        if (value is null) return 0;
+        if (int.TryParse(value.ToString(), out var n))
+            return Math.Clamp(n, 0, 100);
+        return 0;
+    }
+}
+
