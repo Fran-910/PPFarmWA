@@ -361,3 +361,6 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# Carpetas locales de respaldo (no versionar)
+PPFarmWA-master/
+PPFarmWA-respaldo/
